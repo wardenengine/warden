@@ -19,7 +19,7 @@ struct App {
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let attrs = Window::default_attributes().with_title("MP ShootDown");
+        let attrs = Window::default_attributes().with_title("Warden Engine");
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
         self.gfx = Some(Gfx::new(window.clone()));
 
