@@ -1984,6 +1984,7 @@ name = "warden"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "bytemuck",
  "env_logger",
  "log",
  "pollster",
