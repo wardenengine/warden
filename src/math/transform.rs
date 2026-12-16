@@ -1,4 +1,4 @@
-use glam::{Mat4, Quat, Vec3, Vec3A};
+use glam::{Mat4, Quat, Vec3};
 pub struct Transform {
     position: Vec3,
     rotation: Quat,
