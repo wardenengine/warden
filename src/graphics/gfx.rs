@@ -1,11 +1,9 @@
 use std::sync::Arc;
-
 use wgpu::util::DeviceExt;
 use winit::window::Window;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
-
 struct Vertex {
     // f32 values for both position and color
     position: [f32; 3],
