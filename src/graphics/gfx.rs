@@ -4,6 +4,12 @@ use winit::window::Window;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+struct AspectUniform {
+    aspect: [f32; 4],
+}
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct Vertex {
     // f32 values for both position and color
     position: [f32; 3],
@@ -31,6 +37,12 @@ pub struct Gfx {
     config: wgpu::SurfaceConfiguration,
     pipeline_render: wgpu::RenderPipeline,
     vertex_buffer: wgpu::Buffer,
+    index_buffer: wgpu::Buffer,
+
+    index_count: u32,
+
+    aspect_buffer: wgpu::Buffer,
+    aspect_bind_group: wgpu::BindGroup,
 }
 
 impl Gfx {
@@ -60,28 +72,76 @@ impl Gfx {
 
         let vertices = [
             Vertex {
-                position: [0.0, 0.5, 0.0],
-                color: [1.0, 0.0, 0.0],
-            },
-            Vertex {
-                position: [-0.5, -0.5, 0.0],
+                position: [-0.5, 0.5, 0.0],
                 color: [0.0, 1.0, 0.0],
             },
             Vertex {
+                position: [-0.5, -0.5, 0.0],
+                color: [0.0, 0.0, 0.0],
+            },
+            Vertex {
+                position: [0.5, 0.5, 0.0],
+                color: [1.0, 1.0, 0.0],
+            },
+            Vertex {
                 position: [0.5, -0.5, 0.0],
-                color: [0.0, 0.0, 1.0],
+                color: [1.0, 0.0, 0.0],
             },
         ];
 
+        let aspect_ratio = config.width as f32 / config.height as f32;
+        let aspect_uniform = AspectUniform {
+            aspect: [aspect_ratio, 0.0, 0.0, 0.0],
+        };
+
+        let indices: [u16; 6] = [0, 1, 2, 2, 1, 3];
+        let index_count = indices.len() as u32;
+        // vertex buffer
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Trianfle Vertex Buffer"),
+            label: Some("Triangleh Vertex Buffer"),
             contents: bytemuck::cast_slice(&vertices),
             usage: wgpu::BufferUsages::VERTEX,
+        });
+        // index buffer
+        let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Triangle Index Buffer"),
+            contents: bytemuck::cast_slice(&indices),
+            usage: wgpu::BufferUsages::INDEX,
+        });
+        // aspect buffer
+        let aspect_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Aspect Uniform Buffer"),
+            contents: bytemuck::bytes_of(&aspect_uniform),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+
+        let aspect_bind_group_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("Aspect Bind Group Layout"),
+                entries: &[wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                }],
+            });
+
+        let aspect_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Aspect Bind Group"),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: aspect_buffer.as_entire_binding(),
+            }],
+            layout: &aspect_bind_group_layout,
         });
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Triangle Pipeline Layout"),
-            bind_group_layouts: &[],
+            bind_group_layouts: &[Some(&aspect_bind_group_layout)],
             immediate_size: 0,
         });
 
@@ -119,12 +179,28 @@ impl Gfx {
             config,
             pipeline_render,
             vertex_buffer,
+            index_buffer,
+            index_count,
+
+            //aspect buffer
+            aspect_buffer,
+            aspect_bind_group,
         }
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
         self.config.width = width.max(1);
         self.config.height = height.max(1);
+
+        let aspect_ratio = self.config.width as f32 / self.config.height as f32;
+
+        let aspect_uniform = AspectUniform {
+            aspect: [aspect_ratio, 0.0, 0.0, 0.0],
+        };
+
+        self.queue
+            .write_buffer(&self.aspect_buffer, 0, bytemuck::bytes_of(&aspect_uniform));
+
         self.surface.configure(&self.device, &self.config);
     }
 
@@ -169,8 +245,10 @@ impl Gfx {
                 ..Default::default()
             });
             render_pass.set_pipeline(&self.pipeline_render);
+            render_pass.set_bind_group(0, &self.aspect_bind_group, &[]);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
-            render_pass.draw(0..3, 0..1);
+            render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);
+            render_pass.draw_indexed(0..self.index_count, 0, 0..1);
         }
         self.queue.submit([encoder.finish()]);
         self.queue.present(frame);

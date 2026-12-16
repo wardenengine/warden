@@ -7,5 +7,6 @@ mod graphics;
 mod math;
 
 fn main() -> Result<()> {
+    math::transform::test();
     window_start()
 }
