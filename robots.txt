@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wardenengine.github.io/warden/sitemap.xml
