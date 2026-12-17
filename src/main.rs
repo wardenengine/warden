@@ -5,8 +5,8 @@ mod app;
 use crate::app::window_start;
 mod graphics;
 mod math;
+mod scene;
 
 fn main() -> Result<()> {
-    math::transform::test();
     window_start()
 }
