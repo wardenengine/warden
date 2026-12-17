@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="WARDEN is an experimental Rust and wgpu game engine for MP ShootDown, a planned 3D LAN multiplayer FPS. Explore its rendering status, roadmap, and setup.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="WARDEN Engine — Rust and wgpu Game Engine">
+    <meta property="og:description" content="An experimental custom game engine in Rust and wgpu, with a working 3D rendering foundation and a roadmap toward MP ShootDown.">
+    <meta name="twitter:card" content="summary">
+    <title>WARDEN Engine — Rust &amp; wgpu Game Engine</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "WARDEN Engine",
+        "description": "An experimental game engine written from scratch in Rust with wgpu. Its initial goal is to provide the foundation for MP ShootDown, a 3D LAN multiplayer first-person shooter.",
+        "programmingLanguage": "Rust",
+        "codeRepository": "https://github.com/wardenengine/warden",
+        "softwareVersion": "0.1.0"
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #111827;
+        color: #e5e7eb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        line-height: 1.65;
+      }
+
+      a {
+        color: #93c5fd;
+        text-underline-offset: 0.2em;
+      }
+
+      a:hover {
+        color: #bfdbfe;
+      }
+
+      a:focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 4px;
+      }
+
+      .skip-link {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        transform: translateY(-200%);
+        z-index: 1;
+        padding: 0.5rem 0.75rem;
+        background: #fff;
+        color: #111827;
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      header,
+      main,
+      footer {
+        width: min(100% - 2rem, 52rem);
+        margin-inline: auto;
+      }
+
+      header {
+        padding-block: clamp(4rem, 12vw, 8rem) 2rem;
+      }
+
+      .eyebrow {
+        color: #93c5fd;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+
+      h1 {
+        max-width: 14ch;
+        margin-block: 0.75rem 1rem;
+        font-size: clamp(2.5rem, 8vw, 4.5rem);
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 1.5rem;
+      }
+
+      h3 {
+        margin-bottom: 0.25rem;
+        font-size: 1.05rem;
+      }
+
+      .intro {
+        max-width: 42rem;
+        color: #cbd5e1;
+        font-size: 1.15rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.75rem;
+      }
+
+      .button {
+        display: inline-block;
+        border: 1px solid #60a5fa;
+        border-radius: 0.5rem;
+        padding: 0.65rem 1rem;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .button:hover {
+        background: #1d4ed8;
+        color: #fff;
+      }
+
+      main {
+        display: grid;
+        gap: 1.25rem;
+        padding-block: 1rem 4rem;
+      }
+
+      section {
+        border: 1px solid #334155;
+        border-radius: 0.75rem;
+        padding: clamp(1.25rem, 4vw, 2rem);
+        background: #1f2937;
+      }
+
+      section p,
+      section li,
+      td {
+        color: #cbd5e1;
+      }
+
+      li + li {
+        margin-top: 0.35rem;
+      }
+
+      .checklist {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .checklist li {
+        position: relative;
+        padding-left: 1.7rem;
+      }
+
+      .checklist li::before {
+        content: "○";
+        position: absolute;
+        left: 0;
+        color: #94a3b8;
+      }
+
+      .checklist li.done::before {
+        content: "✓";
+        color: #86efac;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #334155;
+        padding: 0.65rem;
+        vertical-align: top;
+      }
+
+      th {
+        color: #f8fafc;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+
+      code {
+        color: #bfdbfe;
+      }
+
+      pre {
+        overflow-x: auto;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        background: #0b1220;
+        color: #e5e7eb;
+      }
+
+      footer {
+        border-top: 1px solid #334155;
+        padding-block: 1.5rem 2rem;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <p class="eyebrow">Custom game engine · Rust · wgpu</p>
+      <h1>WARDEN Engine</h1>
+      <p class="intro">
+        An experimental game engine built from scratch in Rust with wgpu.
+        WARDEN is focused on learning graphics programming, rendering, engine
+        architecture, and systems programming. Its initial goal is to provide
+        the foundation for MP ShootDown, a 3D LAN multiplayer first-person
+        shooter.
+      </p>
+      <nav class="actions" aria-label="Project links">
+        <a class="button" href="https://github.com/wardenengine/warden">View source on GitHub</a>
+        <a href="#getting-started">Get started</a>
+        <a href="#roadmap">View roadmap</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section aria-labelledby="status-heading">
+        <h2 id="status-heading">Project status: early development</h2>
+        <p>WARDEN currently has a working 3D rendering foundation.</p>
+        <h3>Current development focus: model transformations</h3>
+        <p>
+          The current focus is moving model transformations from hardcoded WGSL
+          into Rust. Planned work includes model uniform data, generating model
+          matrices with glam, uploading them to the GPU, and reusable object
+          translation, rotation, and scaling.
+        </p>
+        <ul class="checklist">
+          <li class="done">Window creation using <code>winit</code></li>
+          <li class="done">GPU initialization using <code>wgpu</code></li>
+          <li class="done">Surface configuration and resizing</li>
+          <li class="done">Render loop and WGSL shader loading</li>
+          <li class="done">Render pipeline, vertex buffers, and vertex attributes</li>
+          <li class="done">Index buffers and indexed drawing</li>
+          <li class="done">Basic 3D cube geometry and depth buffering</li>
+          <li class="done">Right-handed 3D coordinates: Y-up, -Z forward</li>
+          <li class="done">Camera view and perspective projection matrices</li>
+          <li class="done">Camera uniform buffer and bind group</li>
+          <li class="done">Camera projection updates when resizing the window</li>
+          <li class="done">Temporary model rotation in WGSL to verify 3D rendering</li>
+          <li>Model uniforms, model matrices, and reusable object transformations</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="technology-heading">
+        <h2 id="technology-heading">Technology</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Technology</th><th scope="col">Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Rust</th><td>Core programming language</td></tr>
+              <tr><th scope="row"><code>wgpu 31.0.1</code></th><td>Graphics API abstraction</td></tr>
+              <tr><th scope="row">WGSL</th><td>GPU shader language</td></tr>
+              <tr><th scope="row"><code>winit</code></th><td>Window creation and event handling</td></tr>
+              <tr><th scope="row"><code>glam</code></th><td>Vector, quaternion, and matrix mathematics</td></tr>
+              <tr><th scope="row"><code>bytemuck</code></th><td>GPU-compatible data conversion</td></tr>
+              <tr><th scope="row"><code>pollster</code></th><td>Blocking on asynchronous initialization</td></tr>
+              <tr><th scope="row"><code>anyhow</code></th><td>Error handling</td></tr>
+              <tr><th scope="row"><code>env_logger</code></th><td>Logging</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Additional technologies will be introduced as development progresses.</p>
+      </section>
+
+      <section id="getting-started" aria-labelledby="getting-started-heading">
+        <h2 id="getting-started-heading">Getting started</h2>
+        <p>
+          Requirements: Rust toolchain, Cargo, and a GPU with a graphics driver
+          supporting the required wgpu backend.
+        </p>
+        <p>Clone the repository and run WARDEN:</p>
+        <pre><code>git clone https://github.com/wardenengine/warden.git
+cd warden
+cargo run</code></pre>
+        <h3>Development commands</h3>
+        <p>Build the project:</p>
+        <pre><code>cargo build</code></pre>
+        <p>Check for compilation errors:</p>
+        <pre><code>cargo check</code></pre>
+      </section>
+
+      <section aria-labelledby="structure-heading">
+        <h2 id="structure-heading">Project structure</h2>
+        <pre><code>warden/
+├── AUTHORS.md
+├── Cargo.lock
+├── Cargo.toml
+├── index.html
+├── LICENSE
+├── README.md
+└── src/
+    ├── app.rs
+    ├── main.rs
+    ├── graphics/
+    │   ├── gfx.rs
+    │   ├── mod.rs
+    │   ├── texture.rs
+    │   └── shaders/
+    ├── math/
+    │   ├── mod.rs
+    │   └── transform.rs
+    └── scene/
+        ├── camera.rs
+        ├── entity.rs
+        └── mod.rs</code></pre>
+        <p>
+          Graphics, mathematics, and scene management live in separate modules.
+          The project structure may evolve as the engine grows.
+        </p>
+      </section>
+
+      <section id="roadmap" aria-labelledby="roadmap-heading">
+        <h2 id="roadmap-heading">Development roadmap</h2>
+        <h3>Phase 1 — Graphics foundation</h3>
+        <ul class="checklist">
+          <li class="done">Initialize wgpu, create a rendering surface, and configure the render loop</li>
+          <li class="done">Load WGSL shaders and create a render pipeline</li>
+          <li class="done">Render a triangle and implement vertex and index buffers</li>
+          <li class="done">Render basic 3D geometry and implement depth buffering</li>
+        </ul>
+
+        <h3>Phase 2 — Camera and transformations</h3>
+        <ul class="checklist">
+          <li class="done">Establish 3D coordinates, camera view, and perspective projection</li>
+          <li class="done">Integrate camera uniforms with the GPU</li>
+          <li>Implement model matrices and object transformations</li>
+          <li>Implement camera movement, rotation, and input handling</li>
+        </ul>
+
+        <h3>Phase 3 — 3D rendering</h3>
+        <ul>
+          <li>Back-face culling and surface normals</li>
+          <li>Basic lighting and material system</li>
+          <li>Texture mapping, mesh loading, and Blender asset support</li>
+        </ul>
+
+        <h3>Phase 4 — Engine foundations</h3>
+        <ul>
+          <li>Improve game loop architecture</li>
+          <li>Organize entities and components</li>
+          <li>Input handling, asset loading, scene management, and transform system</li>
+        </ul>
+
+        <h3>Phase 5 — Gameplay foundations</h3>
+        <ul>
+          <li>Player controller and FPS camera</li>
+          <li>Collision detection, weapon system, and shooting mechanics</li>
+          <li>Basic maps</li>
+        </ul>
+
+        <h3>Phase 6 — Multiplayer</h3>
+        <ul>
+          <li>LAN connection and host-authoritative networking</li>
+          <li>Player synchronization and movement interpolation</li>
+          <li>Shooting synchronization and multiplayer testing</li>
+        </ul>
+
+        <h3>Phase 7 — Polish</h3>
+        <ul>
+          <li>Sound effects, animations, and UI</li>
+          <li>Optimization, testing, and bug fixing</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="philosophy-heading">
+        <h2 id="philosophy-heading">Development philosophy</h2>
+        <ul>
+          <li>Build the engine from scratch rather than relying on an existing game engine.</li>
+          <li>Understand the underlying concepts instead of blindly copying implementations.</li>
+          <li>Keep the engine focused on the requirements of its intended game.</li>
+          <li>Prioritize working features over unnecessary complexity.</li>
+          <li>Develop incrementally and test every milestone.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="goal-heading">
+        <h2 id="goal-heading">Goal: a playable multiplayer FPS</h2>
+        <p>
+          The goal is to create MP ShootDown, a playable 3D LAN multiplayer
+          first-person shooter powered by a custom Rust-based engine. WARDEN is
+          also a long-term learning project focused on graphics programming,
+          systems programming, and multiplayer architecture.
+        </p>
+      </section>
+
+      <section aria-labelledby="license-heading">
+        <h2 id="license-heading">License</h2>
+        <p>See the project <a href="LICENSE">LICENSE</a> file for licensing details.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>WARDEN Engine · Rust · wgpu · Early development</p>
+    </footer>
+  </body>
+</html>

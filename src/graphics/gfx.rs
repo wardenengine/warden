@@ -2,12 +2,14 @@ use std::sync::Arc;
 use wgpu::util::DeviceExt;
 use winit::window::Window;
 
-#[repr(C)]
-#[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
-struct AspectUniform {
-    aspect: [f32; 4],
-}
+use crate::{graphics::texture::DepthTexture, scene::camera::Camera3D};
 
+#[repr(C)]
+#[derive(Debug, Clone, Copy, bytemuck::Zeroable, bytemuck::Pod)]
+struct CameraUniform {
+    view: [[f32; 4]; 4],
+    projection: [[f32; 4]; 4],
+}
 #[repr(C)]
 #[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct Vertex {
@@ -41,8 +43,11 @@ pub struct Gfx {
 
     index_count: u32,
 
-    aspect_buffer: wgpu::Buffer,
-    aspect_bind_group: wgpu::BindGroup,
+    depth_texture: DepthTexture,
+
+    camera_3d: Camera3D,
+    camera_buffer: wgpu::Buffer,
+    camera_bind_group: wgpu::BindGroup,
 }
 
 impl Gfx {
@@ -71,31 +76,60 @@ impl Gfx {
         surface.configure(&device, &config);
 
         let vertices = [
+            // Back face (Z = -1)
             Vertex {
-                position: [-0.5, 0.5, 0.0],
+                position: [-1.0, -1.0, -1.0],
+                color: [1.0, 0.0, 0.0],
+            },
+            Vertex {
+                position: [1.0, -1.0, -1.0],
                 color: [0.0, 1.0, 0.0],
             },
             Vertex {
-                position: [-0.5, -0.5, 0.0],
-                color: [0.0, 0.0, 0.0],
+                position: [1.0, 1.0, -1.0],
+                color: [0.0, 0.0, 1.0],
             },
             Vertex {
-                position: [0.5, 0.5, 0.0],
+                position: [-1.0, 1.0, -1.0],
                 color: [1.0, 1.0, 0.0],
             },
+            // Front face (Z = +1)
             Vertex {
-                position: [0.5, -0.5, 0.0],
-                color: [1.0, 0.0, 0.0],
+                position: [-1.0, -1.0, 1.0],
+                color: [1.0, 0.0, 1.0],
+            },
+            Vertex {
+                position: [1.0, -1.0, 1.0],
+                color: [0.0, 1.0, 1.0],
+            },
+            Vertex {
+                position: [1.0, 1.0, 1.0],
+                color: [1.0, 0.5, 0.0],
+            },
+            Vertex {
+                position: [-1.0, 1.0, 1.0],
+                color: [1.0, 1.0, 1.0],
             },
         ];
 
         let aspect_ratio = config.width as f32 / config.height as f32;
-        let aspect_uniform = AspectUniform {
-            aspect: [aspect_ratio, 0.0, 0.0, 0.0],
+        let mut camera_3d = Camera3D::new();
+        camera_3d.recalculate_projection(aspect_ratio);
+        let camera_uniform = CameraUniform {
+            view: camera_3d.view_matrix.to_cols_array_2d(),
+            projection: camera_3d.projection_matrix.to_cols_array_2d(),
         };
 
-        let indices: [u16; 6] = [0, 1, 2, 2, 1, 3];
+        let indices: [u16; 36] = [
+            0, 1, 2, 0, 2, 3, // Back face
+            4, 5, 6, 4, 6, 7, // Front face
+            0, 3, 7, 0, 7, 4, // Left face
+            1, 5, 6, 1, 6, 2, // Right face
+            0, 4, 5, 0, 5, 1, // Bottom face
+            3, 2, 6, 3, 6, 7, // Top face
+        ];
         let index_count = indices.len() as u32;
+
         // vertex buffer
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Triangleh Vertex Buffer"),
@@ -109,15 +143,15 @@ impl Gfx {
             usage: wgpu::BufferUsages::INDEX,
         });
         // aspect buffer
-        let aspect_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Aspect Uniform Buffer"),
-            contents: bytemuck::bytes_of(&aspect_uniform),
+        let camera_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Camera3D Uniform Buffer"),
+            contents: bytemuck::bytes_of(&camera_uniform),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
 
-        let aspect_bind_group_layout =
+        let camera_bind_group_layout =
             device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("Aspect Bind Group Layout"),
+                label: Some("Camera3D Bind Group Layout"),
                 entries: &[wgpu::BindGroupLayoutEntry {
                     binding: 0,
                     visibility: wgpu::ShaderStages::VERTEX,
@@ -130,18 +164,21 @@ impl Gfx {
                 }],
             });
 
-        let aspect_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Aspect Bind Group"),
+        let camera_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Camera Bind Group"),
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
-                resource: aspect_buffer.as_entire_binding(),
+                resource: camera_buffer.as_entire_binding(),
             }],
-            layout: &aspect_bind_group_layout,
+            layout: &camera_bind_group_layout,
         });
+
+        // Depth Texture
+        let depth_texture = DepthTexture::new(&device, config.width, config.height);
 
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Triangle Pipeline Layout"),
-            bind_group_layouts: &[Some(&aspect_bind_group_layout)],
+            bind_group_layouts: &[Some(&camera_bind_group_layout)],
             immediate_size: 0,
         });
 
@@ -166,7 +203,13 @@ impl Gfx {
             }),
 
             primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: wgpu::TextureFormat::Depth32Float,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
+                bias: wgpu::DepthBiasState::default(),
+                stencil: wgpu::StencilState::default(),
+            }),
             multisample: wgpu::MultisampleState::default(),
             multiview_mask: None,
             cache: None,
@@ -182,24 +225,30 @@ impl Gfx {
             index_buffer,
             index_count,
 
-            //aspect buffer
-            aspect_buffer,
-            aspect_bind_group,
+            depth_texture,
+            //camera buffer
+            camera_3d,
+            camera_buffer,
+            camera_bind_group,
         }
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
         self.config.width = width.max(1);
         self.config.height = height.max(1);
+        self.depth_texture = DepthTexture::new(&self.device, self.config.width, self.config.height);
 
         let aspect_ratio = self.config.width as f32 / self.config.height as f32;
 
-        let aspect_uniform = AspectUniform {
-            aspect: [aspect_ratio, 0.0, 0.0, 0.0],
+        self.camera_3d.recalculate_projection(aspect_ratio);
+
+        let camera_uniform = CameraUniform {
+            view: self.camera_3d.view_matrix.to_cols_array_2d(),
+            projection: self.camera_3d.projection_matrix.to_cols_array_2d(),
         };
 
         self.queue
-            .write_buffer(&self.aspect_buffer, 0, bytemuck::bytes_of(&aspect_uniform));
+            .write_buffer(&self.camera_buffer, 0, bytemuck::bytes_of(&camera_uniform));
 
         self.surface.configure(&self.device, &self.config);
     }
@@ -242,12 +291,21 @@ impl Gfx {
                         store: wgpu::StoreOp::Store,
                     },
                 })],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.depth_texture.view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
                 ..Default::default()
             });
             render_pass.set_pipeline(&self.pipeline_render);
-            render_pass.set_bind_group(0, &self.aspect_bind_group, &[]);
+            render_pass.set_bind_group(0, &self.camera_bind_group, &[]);
             render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
             render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16);
+
             render_pass.draw_indexed(0..self.index_count, 0, 0..1);
         }
         self.queue.submit([encoder.finish()]);
