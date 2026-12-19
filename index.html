@@ -68,8 +68,10 @@
                     BlinkMacSystemFont,
                     "Segoe UI",
                     sans-serif;
+
                 background: #111827;
                 color: #e5e7eb;
+
                 font-synthesis: none;
                 text-rendering: optimizeLegibility;
                 -webkit-font-smoothing: antialiased;
@@ -79,16 +81,18 @@
                 --surface: #1f2937;
                 --surface-deep: #0b1220;
                 --border: #334155;
+
                 --text-primary: #e5e7eb;
                 --text-secondary: #cbd5e1;
                 --text-muted: #94a3b8;
+
                 --accent: #93c5fd;
                 --accent-strong: #60a5fa;
                 --success: #86efac;
-                --content-width: 52rem;
-                --wide-width: 68rem;
+
+                --content-width: 68rem;
                 --page-gutter: clamp(1rem, 4vw, 2rem);
-                --section-padding: clamp(1.25rem, 4vw, 2rem);
+                --section-padding: clamp(1.25rem, 3vw, 2rem);
                 --section-gap: 1.25rem;
             }
 
@@ -148,39 +152,55 @@
                 transform: translateY(0);
             }
 
-            /* The render sits on the right; its black background melts into the hero. */
+            /* Shared centered container */
+
+            .container {
+                width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
+                margin-inline: auto;
+            }
+
+            /* Hero */
+
+            .hero {
+                position: relative;
+                isolation: isolate;
+                overflow: hidden;
+            }
+
             .hero-image {
                 position: absolute;
                 top: 0;
                 right: 0;
                 bottom: 0;
                 z-index: -2;
+
                 width: 68%;
                 height: 100%;
+
                 object-fit: cover;
                 object-position: center;
+
                 -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+
                 mask-image: linear-gradient(to right, transparent 0%, #000 32%);
             }
 
-            /* Fade the bottom of the hero into the page background. */
             .hero::after {
                 content: "";
                 position: absolute;
                 inset: 0;
                 z-index: -1;
                 pointer-events: none;
+
                 background: linear-gradient(to bottom, rgba(17, 24, 39, 0) 60%, var(--background) 100%);
             }
 
             .hero-inner {
-                width: min(calc(100% - var(--page-gutter) * 2), var(--wide-width));
-                margin-inline: auto;
                 padding-block: clamp(3.5rem, 10vw, 6rem) clamp(3rem, 8vw, 5rem);
             }
 
             .hero-copy {
-                max-width: 36rem;
+                max-width: 38rem;
             }
 
             .eyebrow {
@@ -207,12 +227,12 @@
 
             h2 {
                 margin-top: 0;
-                font-size: clamp(1.3rem, 3vw, 1.5rem);
+                font-size: clamp(1.3rem, 3vw, 1.6rem);
             }
 
             h3 {
                 margin-bottom: 0.25rem;
-                font-size: clamp(1rem, 2.5vw, 1.05rem);
+                font-size: 1.05rem;
             }
 
             p {
@@ -257,7 +277,7 @@
                 color: #fff;
             }
 
-            /* ---------- Sections ---------- */
+            /* Main content */
 
             main {
                 display: grid;
@@ -279,15 +299,20 @@
             td {
                 color: var(--text-secondary);
             }
+
             section p:last-child {
                 margin-bottom: 0;
             }
+
             li + li {
                 margin-top: 0.35rem;
             }
+
             ul {
                 padding-left: 1.4rem;
             }
+
+            /* Checklist */
 
             .checklist {
                 list-style: none;
@@ -312,7 +337,7 @@
                 font-weight: 700;
             }
 
-            /* ---------- Release cards ---------- */
+            /* Release cards */
 
             .section-lead {
                 margin-top: 0;
@@ -320,7 +345,7 @@
 
             .release-grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
                 gap: 1rem;
                 margin: 1.25rem 0 0;
                 padding: 0;
@@ -329,16 +354,20 @@
 
             .release-grid li {
                 margin: 0;
+                min-width: 0;
             }
 
             .release-card {
                 display: flex;
                 flex-direction: column;
                 height: 100%;
+
                 border: 1px solid var(--border);
                 border-radius: 0.65rem;
                 padding: 1.1rem;
+
                 background: var(--surface-deep);
+
                 transition:
                     border-color 0.15s ease,
                     transform 0.15s ease;
@@ -359,6 +388,7 @@
             .release-card.planned {
                 border-style: dashed;
             }
+
             .release-card.planned:hover {
                 transform: none;
                 border-color: var(--border);
@@ -395,6 +425,7 @@
                 background: rgba(96, 165, 250, 0.15);
                 color: var(--accent);
             }
+
             .badge.released {
                 border-color: rgba(134, 239, 172, 0.45);
                 color: var(--success);
@@ -417,6 +448,24 @@
                 font-size: 0.9rem;
             }
 
+            .release-image {
+                display: block;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 11;
+                margin: 0.5rem 0 0.75rem;
+                border: 1px solid var(--border);
+                border-radius: 0.5rem;
+                background: #080d16;
+                object-fit: contain;
+            }
+
+            .release-image-caption {
+                margin-top: -0.4rem !important;
+                color: var(--text-muted);
+                font-size: 0.78rem !important;
+            }
+
             .release-link {
                 display: inline-flex;
                 align-items: center;
@@ -430,6 +479,7 @@
                 margin-left: 0.4rem;
                 transition: transform 0.15s ease;
             }
+
             .release-card:hover .release-link::after {
                 transform: translateX(3px);
             }
@@ -439,6 +489,8 @@
                 color: var(--text-muted);
                 font-size: 0.85rem;
             }
+
+            /* Tables */
 
             .table-wrap {
                 max-width: 100%;
@@ -465,6 +517,8 @@
             th {
                 color: #f8fafc;
             }
+
+            /* Code */
 
             code,
             pre {
@@ -494,6 +548,8 @@
                 white-space: pre;
             }
 
+            /* Footer */
+
             footer {
                 border-top: 1px solid var(--border);
                 padding-block: 1.5rem 2rem;
@@ -504,6 +560,62 @@
             footer p {
                 margin-block: 0.4rem;
             }
+
+            /* Tablets */
+
+            @media (min-width: 768px) and (max-width: 1024px) {
+                :root {
+                    --content-width: 62rem;
+                    --page-gutter: 2rem;
+                    --section-padding: 1.75rem;
+                }
+
+                h1 {
+                    font-size: clamp(3rem, 6vw, 4rem);
+                }
+
+                .intro {
+                    max-width: 40rem;
+                }
+            }
+
+            /* Phones and small tablets */
+
+            @media (max-width: 767px) {
+                .hero {
+                    display: block;
+                    min-height: 0;
+                }
+
+                .hero::after {
+                    display: none;
+                }
+
+                .hero-image {
+                    position: relative;
+                    z-index: 0;
+                    display: block;
+                    width: 100%;
+                    height: clamp(14rem, 55vw, 20rem);
+                    object-position: 52% center;
+
+                    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+
+                    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+                }
+
+                .hero-inner {
+                    position: relative;
+                    margin-top: -3rem;
+                    padding-block: 0 2.5rem;
+                }
+
+                .hero-copy {
+                    max-width: none;
+                }
+            }
+
+            /* Small phones */
 
             @media (max-width: 480px) {
                 :root {
@@ -525,9 +637,11 @@
                 h2 {
                     font-size: 1.3rem;
                 }
+
                 .eyebrow {
                     font-size: 0.72rem;
                 }
+
                 .intro {
                     font-size: 1rem;
                 }
@@ -551,6 +665,7 @@
                 section {
                     border-radius: 0.6rem;
                 }
+
                 pre {
                     padding: 0.8rem;
                     font-size: 0.78rem;
@@ -561,89 +676,21 @@
                     padding: 0.55rem;
                     font-size: 0.88rem;
                 }
+
                 ul {
                     padding-left: 1.2rem;
                 }
+
                 .checklist {
                     padding-left: 0;
                 }
+
                 .release-grid {
                     grid-template-columns: 1fr;
                 }
             }
 
-            @media (min-width: 481px) and (max-width: 767px) {
-                :root {
-                    --page-gutter: 1.5rem;
-                    --section-padding: 1.4rem;
-                }
-
-                h1 {
-                    max-width: 16ch;
-                }
-                .actions {
-                    gap: 0.75rem;
-                }
-            }
-
-            /* Phones and small tablets: the render becomes a banner above the text. */
-            @media (max-width: 767px) {
-                .hero {
-                    display: block;
-                    min-height: 0;
-                }
-
-                .hero::after {
-                    display: none;
-                }
-
-                .hero-image {
-                    position: relative;
-                    z-index: 0;
-                    display: block;
-                    width: 100%;
-                    height: clamp(14rem, 55vw, 20rem);
-                    object-position: 52% center;
-                    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-                    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-                }
-
-                .hero-inner {
-                    position: relative;
-                    margin-top: -3rem;
-                    padding-block: 0 2.5rem;
-                }
-
-                .hero-copy {
-                    max-width: none;
-                }
-            }
-
-            @media (min-width: 768px) and (max-width: 1024px) {
-                :root {
-                    --content-width: 48rem;
-                    --wide-width: 62rem;
-                    --page-gutter: 2rem;
-                    --section-padding: 1.75rem;
-                }
-
-                main {
-                    gap: 1.25rem;
-                }
-                h1 {
-                    font-size: clamp(3rem, 6vw, 4rem);
-                }
-                .intro {
-                    max-width: 40rem;
-                }
-            }
-
-            @media (min-width: 1025px) {
-                :root {
-                    --content-width: 52rem;
-                    --page-gutter: 2rem;
-                }
-            }
+            /* Reduced motion accessibility */
 
             @media (prefers-reduced-motion: reduce) {
                 html {
@@ -674,7 +721,7 @@
                 decoding="async"
             />
 
-            <div class="hero-inner">
+            <div class="hero-inner container">
                 <div class="hero-copy">
                     <p class="eyebrow">Custom game engine · Rust · wgpu · v0.1.0-alpha.2</p>
 
@@ -696,6 +743,7 @@
                         >
                             View source on GitHub
                         </a>
+
                         <a href="#releases">Releases</a>
                         <a href="#getting-started">Get started</a>
                         <a href="#roadmap">View roadmap</a>
@@ -704,7 +752,7 @@
             </div>
         </header>
 
-        <main id="main">
+        <main id="main" class="container">
             <section aria-labelledby="status-heading">
                 <h2 id="status-heading">Project status: early development</h2>
 
@@ -742,6 +790,7 @@
 
             <section id="releases" aria-labelledby="releases-heading">
                 <h2 id="releases-heading">Releases</h2>
+
                 <p class="section-lead">
                     Each alpha marks a working milestone on the way to MP ShootDown. Grab a build or read the notes on
                     GitHub.
@@ -754,14 +803,18 @@
                                 <span class="release-version">v0.1.0-alpha.1</span>
                                 <span class="badge released">Released</span>
                             </div>
+
                             <h3>Rendering foundation</h3>
+
                             <p>The first 3D cube on screen, drawn through a complete wgpu pipeline.</p>
+
                             <ul>
                                 <li>Window and GPU initialization</li>
                                 <li>Vertex and index buffers</li>
                                 <li>Depth buffering</li>
                                 <li>Camera view and projection uniforms</li>
                             </ul>
+
                             <a
                                 class="release-link"
                                 href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.1"
@@ -779,13 +832,29 @@
                                 <span class="release-version">v0.1.0-alpha.2</span>
                                 <span class="badge latest">Latest</span>
                             </div>
-                            <h3>Model transformations</h3>
+
+                            <h3>Model transformation foundation</h3>
+
                             <p>Model matrices moved out of hardcoded WGSL and into Rust.</p>
+
+                            <img
+                                class="release-image"
+                                src="docs/images/cube-render.png"
+                                alt="A cube rendered by WARDEN Engine using its updated 3D rendering pipeline"
+                                width="1093"
+                                height="780"
+                                loading="lazy"
+                                decoding="async"
+                            />
+
+                            <p class="release-image-caption">WARDEN Engine — 3D rendering demonstration.</p>
+
                             <ul>
                                 <li>Model matrices built with <code>glam</code></li>
                                 <li>Model uniform buffer and bind group</li>
                                 <li>Reusable position, rotation, and scale transform</li>
                             </ul>
+
                             <a
                                 class="release-link"
                                 href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
@@ -803,14 +872,18 @@
                                 <span class="release-version">v0.1.0-alpha.3</span>
                                 <span class="badge">Planned</span>
                             </div>
+
                             <h3>ECS foundations</h3>
+
                             <p>Game objects and their data, managed separately from the rendering code.</p>
+
                             <ul>
                                 <li>Entity IDs and component storage</li>
                                 <li>A World structure for entities</li>
-                                <li>Basic systems and queries</li>
+                                <li>Adding, removing, and retrieving components</li>
                             </ul>
-                            <p class="release-note">In development. Not released yet.</p>
+
+                            <p class="release-note">Planned. Not released yet.</p>
                         </article>
                     </li>
                 </ul>
@@ -818,6 +891,7 @@
 
             <section aria-labelledby="technology-heading">
                 <h2 id="technology-heading">Technology</h2>
+
                 <p>WARDEN is built using Rust and a collection of graphics and systems programming libraries.</p>
 
                 <div class="table-wrap">
@@ -828,6 +902,7 @@
                                 <th scope="col">Purpose</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             <tr>
                                 <th scope="row">Rust</th>
@@ -881,15 +956,19 @@
                 </p>
 
                 <p>Clone the repository and run WARDEN:</p>
+
                 <pre><code>git clone https://github.com/wardenengine/warden.git
 cd warden
 cargo run</code></pre>
 
                 <h3>Development commands</h3>
+
                 <p>Build the project:</p>
+
                 <pre><code>cargo build</code></pre>
 
                 <p>Check for compilation errors:</p>
+
                 <pre><code>cargo check</code></pre>
             </section>
 
@@ -929,6 +1008,7 @@ cargo run</code></pre>
                 <h2 id="roadmap-heading">Development roadmap</h2>
 
                 <h3>Phase 1 — Graphics foundation</h3>
+
                 <ul class="checklist">
                     <li class="done">Initialize wgpu, create a rendering surface, and configure the render loop</li>
                     <li class="done">Load WGSL shaders and create a render pipeline</li>
@@ -937,6 +1017,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 2 — Camera and transformations</h3>
+
                 <ul class="checklist">
                     <li class="done">Establish 3D coordinates, camera view, and perspective projection</li>
                     <li class="done">Integrate camera uniforms with the GPU</li>
@@ -945,6 +1026,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 3 — 3D rendering</h3>
+
                 <ul>
                     <li>Back-face culling and surface normals</li>
                     <li>Basic lighting and material system</li>
@@ -952,6 +1034,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 4 — Engine foundations</h3>
+
                 <ul>
                     <li>Implement entity IDs and component storage</li>
                     <li>Introduce a World structure for entity management</li>
@@ -961,6 +1044,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 5 — Gameplay foundations</h3>
+
                 <ul>
                     <li>Player controller and FPS camera</li>
                     <li>Collision detection and physics foundations</li>
@@ -969,6 +1053,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 6 — Multiplayer</h3>
+
                 <ul>
                     <li>LAN connection and host-authoritative networking</li>
                     <li>Player synchronization and movement interpolation</li>
@@ -976,6 +1061,7 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 7 — Polish</h3>
+
                 <ul>
                     <li>Sound effects, animations, and UI</li>
                     <li>Optimization, testing, and bug fixing</li>
@@ -984,6 +1070,7 @@ cargo run</code></pre>
 
             <section aria-labelledby="philosophy-heading">
                 <h2 id="philosophy-heading">Development philosophy</h2>
+
                 <ul>
                     <li>Build the engine from scratch rather than relying on an existing game engine.</li>
                     <li>Understand the underlying concepts instead of blindly copying implementations.</li>
@@ -995,10 +1082,12 @@ cargo run</code></pre>
 
             <section aria-labelledby="goal-heading">
                 <h2 id="goal-heading">Goal: a playable multiplayer FPS</h2>
+
                 <p>
                     The goal is to create MP ShootDown, a playable 3D LAN multiplayer first-person shooter powered by
                     WARDEN, a custom Rust-based game engine.
                 </p>
+
                 <p>
                     WARDEN is also a long-term development project focused on graphics programming, systems programming,
                     rendering architecture, and multiplayer technology.
@@ -1007,6 +1096,7 @@ cargo run</code></pre>
 
             <section aria-labelledby="license-heading">
                 <h2 id="license-heading">License</h2>
+
                 <p>
                     WARDEN is an open-source project. See the project
                     <a
@@ -1021,8 +1111,9 @@ cargo run</code></pre>
             </section>
         </main>
 
-        <footer>
+        <footer class="container">
             <p>WARDEN Engine · Rust · wgpu · v0.1.0-alpha.2 · Early development</p>
+
             <p>
                 <a href="https://github.com/wardenengine/warden" target="_blank" rel="noopener noreferrer">
                     GitHub Repository
