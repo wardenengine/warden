@@ -4,42 +4,36 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-        <!-- Primary SEO -->
         <title>WARDEN Engine | Open-Source Rust &amp; wgpu 3D Game Engine</title>
         <meta
             name="description"
-            content="WARDEN is an experimental open-source 3D game engine built with Rust, wgpu, and WGSL. Explore its graphics technology, development progress, roadmap, and MP ShootDown FPS project."
+            content="WARDEN is an experimental open-source 3D game engine built with Rust, wgpu, and WGSL. Explore its rendering technology, model transformations, development progress, and roadmap toward MP ShootDown."
         />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <meta name="author" content="WARDEN Engine" />
         <meta name="theme-color" content="#111827" />
 
-        <!-- Canonical URL -->
         <link rel="canonical" href="https://wardenengine.github.io/warden/" />
 
-        <!-- Open Graph -->
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="WARDEN Engine" />
-        <meta property="og:title" content="WARDEN Engine — Open-Source Rust &amp; wgpu Game Engine" />
+        <meta property="og:title" content="WARDEN Engine — Rust &amp; wgpu 3D Game Engine" />
         <meta
             property="og:description"
-            content="An experimental 3D game engine built from scratch with Rust, wgpu, and WGSL. Follow WARDEN's development and its journey toward powering MP ShootDown."
+            content="An experimental 3D game engine built from scratch with Rust, wgpu, and WGSL. Explore WARDEN's rendering foundation and its progress toward powering MP ShootDown."
         />
         <meta property="og:url" content="https://wardenengine.github.io/warden/" />
         <meta property="og:locale" content="en_US" />
+        <meta property="og:image" content="https://wardenengine.github.io/warden/docs/images/cube-render.png" />
+        <meta property="og:image:alt" content="A 3D cube rendered by WARDEN Engine" />
 
-        <!-- Twitter / X -->
-        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="WARDEN Engine — Rust &amp; wgpu Game Engine" />
-        <meta
-            name="twitter:description"
-            content="An experimental open-source 3D game engine built with Rust, wgpu, and WGSL."
-        />
+        <meta name="twitter:description" content="An experimental 3D game engine built with Rust, wgpu, and WGSL." />
+        <meta name="twitter:image" content="https://wardenengine.github.io/warden/docs/images/cube-render.png" />
 
-        <!-- Google Search Console -->
         <meta name="google-site-verification" content="M6voqdos8U_WjtBI3ezBaHfhtfunnxpJ2Io-wP5wKyI" />
 
-        <!-- Structured Data -->
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
@@ -57,7 +51,7 @@
                         "codeRepository": "https://github.com/wardenengine/warden",
                         "programmingLanguage": ["Rust", "WGSL"],
                         "runtimePlatform": "Cross-platform graphics development",
-                        "softwareVersion": "0.1.0-alpha.1",
+                        "softwareVersion": "0.1.0-alpha.2",
                         "license": "https://github.com/wardenengine/warden/blob/main/LICENSE",
                         "isAccessibleForFree": true
                     }
@@ -74,10 +68,8 @@
                     BlinkMacSystemFont,
                     "Segoe UI",
                     sans-serif;
-
                 background: #111827;
                 color: #e5e7eb;
-
                 font-synthesis: none;
                 text-rendering: optimizeLegibility;
                 -webkit-font-smoothing: antialiased;
@@ -93,7 +85,6 @@
                 --accent: #93c5fd;
                 --accent-strong: #60a5fa;
                 --success: #86efac;
-
                 --content-width: 52rem;
                 --page-gutter: clamp(1rem, 4vw, 2rem);
                 --section-padding: clamp(1.25rem, 4vw, 2rem);
@@ -260,15 +251,12 @@
             td {
                 color: var(--text-secondary);
             }
-
             section p:last-child {
                 margin-bottom: 0;
             }
-
             li + li {
                 margin-top: 0.35rem;
             }
-
             ul {
                 padding-left: 1.4rem;
             }
@@ -294,6 +282,33 @@
                 content: "✓";
                 color: var(--success);
                 font-weight: 700;
+            }
+
+            .render-preview {
+                margin-top: 1.25rem;
+            }
+
+            .render-preview img {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid var(--border);
+                border-radius: 0.6rem;
+                background: var(--surface-deep);
+            }
+
+            .render-preview figcaption {
+                margin-top: 0.5rem;
+                color: var(--text-muted);
+                font-size: 0.85rem;
+            }
+
+            .release-link {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                margin-top: 0.5rem;
+                font-weight: 650;
             }
 
             .table-wrap {
@@ -361,7 +376,6 @@
                 margin-block: 0.4rem;
             }
 
-            /* Small phones */
             @media (max-width: 480px) {
                 :root {
                     --page-gutter: 1rem;
@@ -372,7 +386,6 @@
                 body {
                     font-size: 0.94rem;
                 }
-
                 header {
                     padding-top: 3.25rem;
                     padding-bottom: 1.5rem;
@@ -387,11 +400,9 @@
                 h2 {
                     font-size: 1.3rem;
                 }
-
                 .eyebrow {
                     font-size: 0.72rem;
                 }
-
                 .intro {
                     font-size: 1rem;
                 }
@@ -415,7 +426,6 @@
                 section {
                     border-radius: 0.6rem;
                 }
-
                 pre {
                     padding: 0.8rem;
                     font-size: 0.78rem;
@@ -426,17 +436,14 @@
                     padding: 0.55rem;
                     font-size: 0.88rem;
                 }
-
                 ul {
                     padding-left: 1.2rem;
                 }
-
                 .checklist {
                     padding-left: 0;
                 }
             }
 
-            /* Large phones and portrait tablets */
             @media (min-width: 481px) and (max-width: 767px) {
                 :root {
                     --page-gutter: 1.5rem;
@@ -446,13 +453,11 @@
                 h1 {
                     max-width: 16ch;
                 }
-
                 .actions {
                     gap: 0.75rem;
                 }
             }
 
-            /* Tablets */
             @media (min-width: 768px) and (max-width: 1024px) {
                 :root {
                     --content-width: 48rem;
@@ -463,21 +468,17 @@
                 header {
                     padding-top: 5rem;
                 }
-
                 main {
                     gap: 1.25rem;
                 }
-
                 h1 {
                     font-size: clamp(3rem, 6vw, 4rem);
                 }
-
                 .intro {
                     max-width: 40rem;
                 }
             }
 
-            /* Desktop and larger screens */
             @media (min-width: 1025px) {
                 :root {
                     --content-width: 52rem;
@@ -485,7 +486,6 @@
                 }
             }
 
-            /* Reduced motion accessibility */
             @media (prefers-reduced-motion: reduce) {
                 html {
                     scroll-behavior: auto;
@@ -504,7 +504,7 @@
         <a class="skip-link" href="#main">Skip to content</a>
 
         <header>
-            <p class="eyebrow">Custom game engine · Rust · wgpu</p>
+            <p class="eyebrow">Custom game engine · Rust · wgpu · v0.1.0-alpha.2</p>
 
             <h1>WARDEN Engine: A Rust &amp; wgpu 3D Game Engine</h1>
 
@@ -523,28 +523,32 @@
                 >
                     View source on GitHub
                 </a>
-
+                <a
+                    href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Download Alpha 2</a
+                >
                 <a href="#getting-started">Get started</a>
                 <a href="#roadmap">View roadmap</a>
             </nav>
         </header>
 
         <main id="main">
-            <!-- Project Status -->
             <section aria-labelledby="status-heading">
                 <h2 id="status-heading">Project status: early development</h2>
 
                 <p>
-                    WARDEN currently has a working 3D rendering foundation and is progressing toward a reusable 3D game
-                    engine.
+                    WARDEN has reached its second alpha milestone, establishing a working 3D rendering foundation with
+                    camera and model transformations.
                 </p>
 
-                <h3>Current development focus: model transformations</h3>
+                <h3>Current development focus: ECS foundations</h3>
 
                 <p>
-                    The current focus is moving model transformations from hardcoded WGSL into Rust. Planned work
-                    includes model uniform data, generating model matrices with glam, uploading them to the GPU, and
-                    reusable object translation, rotation, and scaling.
+                    With model transformations now handled in Rust, development is moving toward the
+                    Entity-Component-System architecture. This will provide the foundation for managing game objects and
+                    their data independently of the rendering code.
                 </p>
 
                 <ul class="checklist">
@@ -559,15 +563,41 @@
                     <li class="done">Camera view and perspective projection matrices</li>
                     <li class="done">Camera uniform buffer and bind group</li>
                     <li class="done">Camera projection updates when resizing the window</li>
-                    <li class="done">Temporary model rotation in WGSL to verify 3D rendering</li>
-                    <li>Model uniforms, model matrices, and reusable object transformations</li>
+                    <li class="done">Model matrices generated in Rust using <code>glam</code></li>
+                    <li class="done">Model uniform buffer and GPU bind group</li>
+                    <li class="done">Reusable transform foundation for position, rotation, and scale</li>
+                    <li>Entity and component storage foundations</li>
                 </ul>
+
+                <figure class="render-preview">
+                    <img
+                        src="docs/images/cube-render.png"
+                        alt="A 3D cube rendered by WARDEN Engine using its Rust and wgpu rendering pipeline"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <figcaption>
+                        WARDEN Engine rendering milestone — model transformations are now handled in Rust.
+                    </figcaption>
+                </figure>
+
+                <h3>Latest release: v0.1.0-alpha.2</h3>
+                <p>
+                    This release introduces the model transformation foundation, moving model matrices out of hardcoded
+                    WGSL code and into Rust.
+                </p>
+                <a
+                    class="release-link"
+                    href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View v0.1.0-alpha.2 on GitHub
+                </a>
             </section>
 
-            <!-- Technology -->
             <section aria-labelledby="technology-heading">
                 <h2 id="technology-heading">Technology</h2>
-
                 <p>WARDEN is built using Rust and a collection of graphics and systems programming libraries.</p>
 
                 <div class="table-wrap">
@@ -578,16 +608,13 @@
                                 <th scope="col">Purpose</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             <tr>
                                 <th scope="row">Rust</th>
                                 <td>Core programming language</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>wgpu 31.0.1</code>
-                                </th>
+                                <th scope="row"><code>wgpu 31.0.1</code></th>
                                 <td>Graphics API abstraction</td>
                             </tr>
                             <tr>
@@ -595,39 +622,27 @@
                                 <td>GPU shader language</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>winit</code>
-                                </th>
+                                <th scope="row"><code>winit</code></th>
                                 <td>Window creation and event handling</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>glam</code>
-                                </th>
+                                <th scope="row"><code>glam</code></th>
                                 <td>Vector, quaternion, and matrix mathematics</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>bytemuck</code>
-                                </th>
+                                <th scope="row"><code>bytemuck</code></th>
                                 <td>GPU-compatible data conversion</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>pollster</code>
-                                </th>
+                                <th scope="row"><code>pollster</code></th>
                                 <td>Blocking on asynchronous initialization</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>anyhow</code>
-                                </th>
+                                <th scope="row"><code>anyhow</code></th>
                                 <td>Error handling</td>
                             </tr>
                             <tr>
-                                <th scope="row">
-                                    <code>env_logger</code>
-                                </th>
+                                <th scope="row"><code>env_logger</code></th>
                                 <td>Logging</td>
                             </tr>
                         </tbody>
@@ -637,7 +652,6 @@
                 <p>Additional technologies will be introduced as development progresses.</p>
             </section>
 
-            <!-- Getting Started -->
             <section id="getting-started" aria-labelledby="getting-started-heading">
                 <h2 id="getting-started-heading">Getting started</h2>
 
@@ -647,23 +661,18 @@
                 </p>
 
                 <p>Clone the repository and run WARDEN:</p>
-
                 <pre><code>git clone https://github.com/wardenengine/warden.git
 cd warden
 cargo run</code></pre>
 
                 <h3>Development commands</h3>
-
                 <p>Build the project:</p>
-
                 <pre><code>cargo build</code></pre>
 
                 <p>Check for compilation errors:</p>
-
                 <pre><code>cargo check</code></pre>
             </section>
 
-            <!-- Project Structure -->
             <section aria-labelledby="structure-heading">
                 <h2 id="structure-heading">Project structure</h2>
 
@@ -696,12 +705,10 @@ cargo run</code></pre>
                 </p>
             </section>
 
-            <!-- Roadmap -->
             <section id="roadmap" aria-labelledby="roadmap-heading">
                 <h2 id="roadmap-heading">Development roadmap</h2>
 
                 <h3>Phase 1 — Graphics foundation</h3>
-
                 <ul class="checklist">
                     <li class="done">Initialize wgpu, create a rendering surface, and configure the render loop</li>
                     <li class="done">Load WGSL shaders and create a render pipeline</li>
@@ -710,16 +717,14 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 2 — Camera and transformations</h3>
-
                 <ul class="checklist">
                     <li class="done">Establish 3D coordinates, camera view, and perspective projection</li>
                     <li class="done">Integrate camera uniforms with the GPU</li>
-                    <li>Implement model matrices and object transformations</li>
+                    <li class="done">Implement model matrices and object transformations</li>
                     <li>Implement camera movement, rotation, and input handling</li>
                 </ul>
 
                 <h3>Phase 3 — 3D rendering</h3>
-
                 <ul>
                     <li>Back-face culling and surface normals</li>
                     <li>Basic lighting and material system</li>
@@ -727,23 +732,23 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 4 — Engine foundations</h3>
-
                 <ul>
-                    <li>Improve game loop architecture</li>
-                    <li>Organize entities and components</li>
-                    <li>Input handling, asset loading, scene management, and transform system</li>
+                    <li>Implement entity IDs and component storage</li>
+                    <li>Introduce a World structure for entity management</li>
+                    <li>Implement basic systems and component queries</li>
+                    <li>Improve game loop architecture and scene management</li>
+                    <li>Input handling and asset loading</li>
                 </ul>
 
                 <h3>Phase 5 — Gameplay foundations</h3>
-
                 <ul>
                     <li>Player controller and FPS camera</li>
-                    <li>Collision detection, weapon system, and shooting mechanics</li>
+                    <li>Collision detection and physics foundations</li>
+                    <li>Weapon system and shooting mechanics</li>
                     <li>Basic maps</li>
                 </ul>
 
                 <h3>Phase 6 — Multiplayer</h3>
-
                 <ul>
                     <li>LAN connection and host-authoritative networking</li>
                     <li>Player synchronization and movement interpolation</li>
@@ -751,17 +756,14 @@ cargo run</code></pre>
                 </ul>
 
                 <h3>Phase 7 — Polish</h3>
-
                 <ul>
                     <li>Sound effects, animations, and UI</li>
                     <li>Optimization, testing, and bug fixing</li>
                 </ul>
             </section>
 
-            <!-- Development Philosophy -->
             <section aria-labelledby="philosophy-heading">
                 <h2 id="philosophy-heading">Development philosophy</h2>
-
                 <ul>
                     <li>Build the engine from scratch rather than relying on an existing game engine.</li>
                     <li>Understand the underlying concepts instead of blindly copying implementations.</li>
@@ -771,25 +773,20 @@ cargo run</code></pre>
                 </ul>
             </section>
 
-            <!-- Main Goal -->
             <section aria-labelledby="goal-heading">
                 <h2 id="goal-heading">Goal: a playable multiplayer FPS</h2>
-
                 <p>
                     The goal is to create MP ShootDown, a playable 3D LAN multiplayer first-person shooter powered by
                     WARDEN, a custom Rust-based game engine.
                 </p>
-
                 <p>
                     WARDEN is also a long-term development project focused on graphics programming, systems programming,
                     rendering architecture, and multiplayer technology.
                 </p>
             </section>
 
-            <!-- License -->
             <section aria-labelledby="license-heading">
                 <h2 id="license-heading">License</h2>
-
                 <p>
                     WARDEN is an open-source project. See the project
                     <a
@@ -805,8 +802,7 @@ cargo run</code></pre>
         </main>
 
         <footer>
-            <p>WARDEN Engine · Rust · wgpu · Early development</p>
-
+            <p>WARDEN Engine · Rust · wgpu · v0.1.0-alpha.2 · Early development</p>
             <p>
                 <a href="https://github.com/wardenengine/warden" target="_blank" rel="noopener noreferrer">
                     GitHub Repository
