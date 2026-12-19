@@ -10,12 +10,7 @@ pub struct Camera2D {
     pub position: Vec2,
     pub rotation: f32,
 }
-impl Camera2D {
-    fn recalculate_view(&mut self) {
-        let view = look_at_mat4(Vec3::new(0.0, 0.0, 5.0), Vec3::ZERO, Vec3::Y);
-    }
-    fn recalculate_projection(&mut self, aspect_ratio: f32) {}
-}
+impl Camera2D {}
 
 pub struct Camera3D {
     pub projection_matrix: Mat4,

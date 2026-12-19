@@ -101,6 +101,9 @@ warden/
 ├── index.html
 ├── LICENSE
 ├── README.md
+├── docs/
+│   └── images/
+│       └── cube-render.png
 └── src/
     ├── app.rs
     ├── main.rs
@@ -141,8 +144,8 @@ The project structure is organized into separate modules for graphics, mathemati
 - [x] Implement camera view matrix
 - [x] Implement perspective projection
 - [x] Integrate camera uniforms with the GPU
-- [ ] Implement model matrices
-- [ ] Implement object transformations
+- [x] Implement model matrices
+- [x] Implement object transformations
 - [ ] Camera movement and rotation
 - [ ] Camera input handling
 
@@ -206,6 +209,12 @@ Create a playable 3D LAN multiplayer FPS using a custom Rust-based engine.
 WARDEN is both a game-development experiment and a long-term learning project focused on graphics programming, systems programming, and multiplayer architecture.
 
 ---
+
+## Screenshots
+
+### 3D Cube Rendering
+
+![WARDEN 3D Cube](docs/images/cube-render.png)
 
 **Project:** WARDEN Engine  
 **Language:** Rust  
