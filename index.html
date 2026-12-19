@@ -86,6 +86,7 @@
                 --accent-strong: #60a5fa;
                 --success: #86efac;
                 --content-width: 52rem;
+                --wide-width: 68rem;
                 --page-gutter: clamp(1rem, 4vw, 2rem);
                 --section-padding: clamp(1.25rem, 4vw, 2rem);
                 --section-gap: 1.25rem;
@@ -147,15 +148,39 @@
                 transform: translateY(0);
             }
 
-            header,
-            main,
-            footer {
-                width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
-                margin-inline: auto;
+            /* The render sits on the right; its black background melts into the hero. */
+            .hero-image {
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                z-index: -2;
+                width: 68%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center;
+                -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
+                mask-image: linear-gradient(to right, transparent 0%, #000 32%);
             }
 
-            header {
-                padding-block: clamp(3.5rem, 10vw, 8rem) 2rem;
+            /* Fade the bottom of the hero into the page background. */
+            .hero::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                background: linear-gradient(to bottom, rgba(17, 24, 39, 0) 60%, var(--background) 100%);
+            }
+
+            .hero-inner {
+                width: min(calc(100% - var(--page-gutter) * 2), var(--wide-width));
+                margin-inline: auto;
+                padding-block: clamp(3.5rem, 10vw, 6rem) clamp(3rem, 8vw, 5rem);
+            }
+
+            .hero-copy {
+                max-width: 36rem;
             }
 
             .eyebrow {
@@ -175,8 +200,9 @@
             h1 {
                 max-width: 14ch;
                 margin-block: 0.75rem 1rem;
-                font-size: clamp(2rem, 7vw, 4.5rem);
+                font-size: clamp(2.2rem, 7vw, 4.5rem);
                 letter-spacing: -0.035em;
+                text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
             }
 
             h2 {
@@ -231,6 +257,8 @@
                 color: #fff;
             }
 
+            /* ---------- Sections ---------- */
+
             main {
                 display: grid;
                 gap: var(--section-gap);
@@ -284,31 +312,132 @@
                 font-weight: 700;
             }
 
-            .render-preview {
-                margin-top: 1.25rem;
+            /* ---------- Release cards ---------- */
+
+            .section-lead {
+                margin-top: 0;
             }
 
-            .render-preview img {
-                display: block;
-                width: 100%;
-                height: auto;
+            .release-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+                gap: 1rem;
+                margin: 1.25rem 0 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            .release-grid li {
+                margin: 0;
+            }
+
+            .release-card {
+                display: flex;
+                flex-direction: column;
+                height: 100%;
                 border: 1px solid var(--border);
-                border-radius: 0.6rem;
+                border-radius: 0.65rem;
+                padding: 1.1rem;
                 background: var(--surface-deep);
+                transition:
+                    border-color 0.15s ease,
+                    transform 0.15s ease;
             }
 
-            .render-preview figcaption {
-                margin-top: 0.5rem;
+            .release-card:hover {
+                border-color: var(--accent-strong);
+                transform: translateY(-2px);
+            }
+
+            .release-card.latest {
+                border-color: var(--accent-strong);
+                box-shadow:
+                    0 0 0 1px rgba(96, 165, 250, 0.25),
+                    0 8px 28px rgba(37, 99, 235, 0.12);
+            }
+
+            .release-card.planned {
+                border-style: dashed;
+            }
+            .release-card.planned:hover {
+                transform: none;
+                border-color: var(--border);
+            }
+
+            .release-top {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+            }
+
+            .release-version {
+                color: #f8fafc;
+                font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+                font-size: 0.9rem;
+                font-weight: 700;
+            }
+
+            .badge {
+                border: 1px solid var(--border);
+                border-radius: 999px;
+                padding: 0.1rem 0.6rem;
                 color: var(--text-muted);
-                font-size: 0.85rem;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+
+            .badge.latest {
+                border-color: var(--accent-strong);
+                background: rgba(96, 165, 250, 0.15);
+                color: var(--accent);
+            }
+            .badge.released {
+                border-color: rgba(134, 239, 172, 0.45);
+                color: var(--success);
+            }
+
+            .release-card h3 {
+                margin: 0.9rem 0 0.4rem;
+                font-size: 1.1rem;
+                color: #f8fafc;
+            }
+
+            .release-card p {
+                margin: 0 0 0.75rem;
+                font-size: 0.92rem;
+            }
+
+            .release-card ul {
+                margin: 0 0 1rem;
+                padding-left: 1.1rem;
+                font-size: 0.9rem;
             }
 
             .release-link {
                 display: inline-flex;
                 align-items: center;
                 min-height: 44px;
-                margin-top: 0.5rem;
+                margin-top: auto;
                 font-weight: 650;
+            }
+
+            .release-link::after {
+                content: "→";
+                margin-left: 0.4rem;
+                transition: transform 0.15s ease;
+            }
+            .release-card:hover .release-link::after {
+                transform: translateX(3px);
+            }
+
+            .release-note {
+                margin-top: auto;
+                color: var(--text-muted);
+                font-size: 0.85rem;
             }
 
             .table-wrap {
@@ -386,10 +515,6 @@
                 body {
                     font-size: 0.94rem;
                 }
-                header {
-                    padding-top: 3.25rem;
-                    padding-bottom: 1.5rem;
-                }
 
                 h1 {
                     max-width: 100%;
@@ -442,6 +567,9 @@
                 .checklist {
                     padding-left: 0;
                 }
+                .release-grid {
+                    grid-template-columns: 1fr;
+                }
             }
 
             @media (min-width: 481px) and (max-width: 767px) {
@@ -458,16 +586,47 @@
                 }
             }
 
+            /* Phones and small tablets: the render becomes a banner above the text. */
+            @media (max-width: 767px) {
+                .hero {
+                    display: block;
+                    min-height: 0;
+                }
+
+                .hero::after {
+                    display: none;
+                }
+
+                .hero-image {
+                    position: relative;
+                    z-index: 0;
+                    display: block;
+                    width: 100%;
+                    height: clamp(14rem, 55vw, 20rem);
+                    object-position: 52% center;
+                    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+                    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+                }
+
+                .hero-inner {
+                    position: relative;
+                    margin-top: -3rem;
+                    padding-block: 0 2.5rem;
+                }
+
+                .hero-copy {
+                    max-width: none;
+                }
+            }
+
             @media (min-width: 768px) and (max-width: 1024px) {
                 :root {
                     --content-width: 48rem;
+                    --wide-width: 62rem;
                     --page-gutter: 2rem;
                     --section-padding: 1.75rem;
                 }
 
-                header {
-                    padding-top: 5rem;
-                }
                 main {
                     gap: 1.25rem;
                 }
@@ -495,6 +654,7 @@
                 *::before,
                 *::after {
                     scroll-behavior: auto !important;
+                    transition: none !important;
                 }
             }
         </style>
@@ -503,35 +663,45 @@
     <body>
         <a class="skip-link" href="#main">Skip to content</a>
 
-        <header>
-            <p class="eyebrow">Custom game engine · Rust · wgpu · v0.1.0-alpha.2</p>
+        <header class="hero">
+            <img
+                class="hero-image"
+                src="docs/images/cube-render.png"
+                alt="A 3D cube rendered by WARDEN Engine using its Rust and wgpu rendering pipeline"
+                width="1093"
+                height="780"
+                fetchpriority="high"
+                decoding="async"
+            />
 
-            <h1>WARDEN Engine: A Rust &amp; wgpu 3D Game Engine</h1>
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <p class="eyebrow">Custom game engine · Rust · wgpu · v0.1.0-alpha.2</p>
 
-            <p class="intro">
-                WARDEN is an experimental open-source 3D game engine developed from scratch using Rust, wgpu, and WGSL.
-                It focuses on low-level graphics programming, GPU rendering, engine architecture, and systems
-                programming. Its first major goal is to power MP ShootDown, a 3D LAN multiplayer first-person shooter.
-            </p>
+                    <h1>WARDEN Engine: A Rust &amp; wgpu 3D Game Engine</h1>
 
-            <nav class="actions" aria-label="Project links">
-                <a
-                    class="button"
-                    href="https://github.com/wardenengine/warden"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    View source on GitHub
-                </a>
-                <a
-                    href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Download Alpha 2</a
-                >
-                <a href="#getting-started">Get started</a>
-                <a href="#roadmap">View roadmap</a>
-            </nav>
+                    <p class="intro">
+                        WARDEN is an experimental open-source 3D game engine developed from scratch using Rust, wgpu,
+                        and WGSL. It focuses on low-level graphics programming, GPU rendering, engine architecture, and
+                        systems programming. Its first major goal is to power MP ShootDown, a 3D LAN multiplayer
+                        first-person shooter.
+                    </p>
+
+                    <nav class="actions" aria-label="Project links">
+                        <a
+                            class="button"
+                            href="https://github.com/wardenengine/warden"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            View source on GitHub
+                        </a>
+                        <a href="#releases">Releases</a>
+                        <a href="#getting-started">Get started</a>
+                        <a href="#roadmap">View roadmap</a>
+                    </nav>
+                </div>
+            </div>
         </header>
 
         <main id="main">
@@ -568,32 +738,82 @@
                     <li class="done">Reusable transform foundation for position, rotation, and scale</li>
                     <li>Entity and component storage foundations</li>
                 </ul>
+            </section>
 
-                <figure class="render-preview">
-                    <img
-                        src="docs/images/cube-render.png"
-                        alt="A 3D cube rendered by WARDEN Engine using its Rust and wgpu rendering pipeline"
-                        loading="lazy"
-                        decoding="async"
-                    />
-                    <figcaption>
-                        WARDEN Engine rendering milestone — model transformations are now handled in Rust.
-                    </figcaption>
-                </figure>
-
-                <h3>Latest release: v0.1.0-alpha.2</h3>
-                <p>
-                    This release introduces the model transformation foundation, moving model matrices out of hardcoded
-                    WGSL code and into Rust.
+            <section id="releases" aria-labelledby="releases-heading">
+                <h2 id="releases-heading">Releases</h2>
+                <p class="section-lead">
+                    Each alpha marks a working milestone on the way to MP ShootDown. Grab a build or read the notes on
+                    GitHub.
                 </p>
-                <a
-                    class="release-link"
-                    href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    View v0.1.0-alpha.2 on GitHub
-                </a>
+
+                <ul class="release-grid">
+                    <li>
+                        <article class="release-card">
+                            <div class="release-top">
+                                <span class="release-version">v0.1.0-alpha.1</span>
+                                <span class="badge released">Released</span>
+                            </div>
+                            <h3>Rendering foundation</h3>
+                            <p>The first 3D cube on screen, drawn through a complete wgpu pipeline.</p>
+                            <ul>
+                                <li>Window and GPU initialization</li>
+                                <li>Vertex and index buffers</li>
+                                <li>Depth buffering</li>
+                                <li>Camera view and projection uniforms</li>
+                            </ul>
+                            <a
+                                class="release-link"
+                                href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.1"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                View alpha.1 on GitHub
+                            </a>
+                        </article>
+                    </li>
+
+                    <li>
+                        <article class="release-card latest">
+                            <div class="release-top">
+                                <span class="release-version">v0.1.0-alpha.2</span>
+                                <span class="badge latest">Latest</span>
+                            </div>
+                            <h3>Model transformations</h3>
+                            <p>Model matrices moved out of hardcoded WGSL and into Rust.</p>
+                            <ul>
+                                <li>Model matrices built with <code>glam</code></li>
+                                <li>Model uniform buffer and bind group</li>
+                                <li>Reusable position, rotation, and scale transform</li>
+                            </ul>
+                            <a
+                                class="release-link"
+                                href="https://github.com/wardenengine/warden/releases/tag/v0.1.0-alpha.2"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                View alpha.2 on GitHub
+                            </a>
+                        </article>
+                    </li>
+
+                    <li>
+                        <article class="release-card planned">
+                            <div class="release-top">
+                                <span class="release-version">v0.1.0-alpha.3</span>
+                                <span class="badge">Planned</span>
+                            </div>
+                            <h3>ECS foundations</h3>
+                            <p>Game objects and their data, managed separately from the rendering code.</p>
+                            <ul>
+                                <li>Entity IDs and component storage</li>
+                                <li>A World structure for entities</li>
+                                <li>Basic systems and queries</li>
+                            </ul>
+                            <p class="release-note">In development. Not released yet.</p>
+                        </article>
+                    </li>
+                </ul>
             </section>
 
             <section aria-labelledby="technology-heading">
