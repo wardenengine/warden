@@ -30,12 +30,6 @@ struct VertexOutput {
     fn vs_main(input :VertexInput) -> VertexOutput {
         var output: VertexOutput;
 
-        var position = input.position;
-        
-        position.z = position.z * 0.25 + 0.5;
-
-       
-        
         output.clip_position = camera.projection * camera.view  * model_m.model * vec4<f32>(input.position, 1.0);
 
         output.color = input.color;
