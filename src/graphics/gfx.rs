@@ -267,7 +267,7 @@ impl Gfx {
         ];
         let index_count = indices.len() as u32;
 
-        let rotation = Transform::from_euler_degrees(45.0, 45.0, 0.0)?;
+        let rotation = Transform::from_euler_degrees(45.0, 50.0, 90.0)?;
 
         let position = Vec3::new(0.0, 0.0, 0.0);
         // let scale = Vec3::splat(2.0);

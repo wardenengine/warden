@@ -1,6 +1,9 @@
 use glam::{
     Mat4, Quat, Vec2, Vec3,
-    camera::rh::{proj::directx::perspective, view::look_at_mat4},
+    camera::rh::{
+        proj::directx::{orthographic, perspective},
+        view::{look_at_mat3, look_at_mat4},
+    },
 };
 
 pub struct Camera2D {
@@ -9,8 +12,63 @@ pub struct Camera2D {
     pub zoom: f32,
     pub position: Vec2,
     pub rotation: f32,
+    pub near: f32,
+    pub far: f32,
 }
-impl Camera2D {}
+impl Camera2D {
+    pub fn new() -> Self {
+        let mut camera_instance = Self {
+            projection_matrix: Mat4::IDENTITY,
+            view_matrix: Mat4::IDENTITY,
+            position: Vec2::new(0.0, 0.0),
+            rotation: 0.0,
+            zoom: 1.0,
+            near: -0.1,
+            far: 0.1,
+        };
+
+        camera_instance.recalculate_view();
+        camera_instance.recalculate_projection(1280.0, 720.0);
+
+        camera_instance
+    }
+
+    pub fn recalculate_view(&mut self) {}
+    pub fn recalculate_projection(&mut self, screen_width: f32, screen_height: f32) {
+        if screen_width <= 0.0 || screen_height <= 0.0 {
+            return;
+        }
+        if !screen_width.is_finite() || !screen_height.is_finite() {
+            return;
+        }
+        let zoom = self.zoom.max(0.001);
+        let (half_width, half_height) = ((screen_width * 0.5) / zoom, (screen_height * 0.5) / zoom);
+
+        self.projection_matrix = orthographic(
+            -half_width,
+            half_width,
+            -half_height,
+            half_height,
+            self.near,
+            self.far,
+        );
+    }
+    pub fn set_zoom(&mut self, val: f32) {
+        if val.is_finite() && (0.1..=10.0).contains(&val) {
+            self.zoom = val;
+        }
+    }
+    pub fn set_far(&mut self, val: f32) {
+        if val.is_finite() && val > self.near {
+            self.far = val;
+        }
+    }
+    pub fn set_near(&mut self, val: f32) {
+        if val.is_finite() && val > 0.0 && val < self.far {
+            self.near = val;
+        }
+    }
+}
 
 pub struct Camera3D {
     pub projection_matrix: Mat4,
