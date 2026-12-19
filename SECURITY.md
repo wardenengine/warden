@@ -6,8 +6,8 @@ WARDEN is currently in early alpha development. Security updates are provided fo
 
 | Version | Supported |
 | ------- | --------- |
-| Latest alpha release | :white_check_mark: |
-| Older alpha releases | :x: |
+| v0.1.0-alpha.2 | :white_check_mark: |
+| v0.1.0-alpha.1 | :x: |
 | Unreleased development builds | Best effort |
 
 Security support may change as the project develops. Users are encouraged to update to the latest release.
