@@ -45,7 +45,7 @@ impl Transform {
             new_rotation.x,
             new_rotation.z,
         );
-        self.rotation = (self.rotation * rotation_factor);
+        self.rotation = (self.rotation * rotation_factor).normalize();
     }
 
     pub fn from_position(position: Vec3) -> Self {
@@ -88,27 +88,4 @@ impl Transform {
             z_ang.to_radians(),
         ))
     }
-}
-
-pub fn test() {
-    use glam::{Quat, Vec3};
-
-    let rotation = Quat::from_rotation_y(90.0_f32.to_radians());
-    let position = Vec3::new(5.0, 0.0, 0.0);
-    let scale = Vec3::splat(2.0);
-    let tr = Transform::new(position, rotation, scale);
-
-    let model = tr.model_matrix();
-    let vertex = Vec3::new(1.0, 0.0, 0.0);
-
-    let world_position = model.transform_vector3(vertex);
-
-    let a = Vec3::new(1.0, 2.0, 3.0);
-    let b = Vec3::new(4.0, 5.0, 6.0);
-    let dot_3d: f32 = a.dot(b); //
-    let mul = a * b;
-
-    println!("{}", model);
-    println!("{}", mul);
-    println!("{}", dot_3d);
 }

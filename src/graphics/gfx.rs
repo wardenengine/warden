@@ -47,7 +47,6 @@ pub struct Gfx {
     camera_bind_group: wgpu::BindGroup,
 
     //model bind group
-    transform: Transform,
     model_buffer: wgpu::Buffer,
     model_bind_group: wgpu::BindGroup,
 
@@ -101,6 +100,8 @@ impl Gfx {
 
         // ---------------
 
+        // nedds to be moved out of gfx
+
         let rotation = Transform::from_euler_degrees(0.0, 0.0, 0.0)?;
 
         let position = Vec3::new(0.0, 0.0, 0.0);
@@ -109,10 +110,6 @@ impl Gfx {
         // let transform = Transform::new(position, rotation, scale);
 
         let model_data = ModelUniform::from_transfrom(&transform);
-
-        // test
-
-        println!(" this is model test from gfx {:?}", model_data);
 
         // Camera buffer
         let camera_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -233,7 +230,6 @@ impl Gfx {
             camera_bind_group,
 
             //model bind group
-            transform,
             model_buffer,
             model_bind_group,
             submitted_meshes: Vec::new(),
