@@ -185,7 +185,7 @@ impl Gfx {
         });
 
         let pipeline_render = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("Triangle Render Pipeline"),
+            label: Some("Mesh Render Pipeline"),
             layout: Some(&pipeline_layout),
             vertex: wgpu::VertexState {
                 module: &shader,
@@ -204,7 +204,15 @@ impl Gfx {
                 compilation_options: Default::default(),
             }),
 
-            primitive: wgpu::PrimitiveState::default(),
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList,
+                strip_index_format: None,
+                front_face: wgpu::FrontFace::Ccw,
+                cull_mode: Some(wgpu::Face::Back),
+                polygon_mode: wgpu::PolygonMode::Fill,
+                conservative: false,
+                unclipped_depth: false,
+            },
             depth_stencil: Some(wgpu::DepthStencilState {
                 format: wgpu::TextureFormat::Depth32Float,
                 depth_write_enabled: Some(true),
