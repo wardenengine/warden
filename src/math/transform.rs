@@ -16,6 +16,7 @@ impl fmt::Display for TransformError {
         }
     }
 }
+#[derive(Default)]
 pub struct Transform {
     position: Vec3,
     rotation: Quat,
@@ -33,6 +34,20 @@ impl Transform {
     pub fn model_matrix(&self) -> Mat4 {
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.position)
     }
+
+    pub fn translate(&mut self, new_position: Vec3) {
+        self.position += new_position;
+    }
+    pub fn rotate(&mut self, new_rotation: Vec3) {
+        let rotation_factor = Quat::from_euler(
+            EulerRot::YXZ,
+            new_rotation.y,
+            new_rotation.x,
+            new_rotation.z,
+        );
+        self.rotation = (self.rotation * rotation_factor).normalize();
+    }
+
     pub fn from_position(position: Vec3) -> Self {
         Self {
             position,
@@ -73,22 +88,4 @@ impl Transform {
             z_ang.to_radians(),
         ))
     }
-}
-
-pub fn test() {
-    use glam::{Quat, Vec3};
-
-    let rotation = Quat::from_rotation_y(90.0_f32.to_radians());
-    let position = Vec3::new(5.0, 0.0, 0.0);
-    let scale = Vec3::splat(2.0);
-    let tr = Transform::new(position, rotation, scale);
-
-    let model = tr.model_matrix();
-    let vertex = Vec3::new(1.0, 0.0, 0.0);
-
-    let world_position = model.transform_vector3(vertex);
-
-    println!("{}", model);
-    println!("{}", vertex);
-    println!("{}", world_position);
 }

@@ -8,19 +8,33 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::graphics::gfx::Gfx;
+use crate::{engine::time::Delta, game::Game, graphics::gfx::Gfx};
 
-#[derive(Default)]
 pub struct App {
     window: Option<Arc<Window>>,
     gfx: Option<Gfx>,
+    game: Game,
+    delta: Delta,
 }
-
+impl Default for App {
+    fn default() -> Self {
+        Self {
+            window: None,
+            gfx: None,
+            game: Game::new(),
+            delta: Delta::new(),
+        }
+    }
+}
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         let attrs = Window::default_attributes().with_title("Warden Engine");
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
         self.gfx = Some(Gfx::new(window.clone()).expect("Failed to initialize Gfx"));
+
+        if let Some(gfx) = &mut self.gfx {
+            self.game.init(gfx);
+        }
 
         self.window = Some(window);
     }
@@ -43,7 +57,10 @@ impl ApplicationHandler for App {
             }
             WindowEvent::RedrawRequested => {
                 if let Some(gfx) = &mut self.gfx {
-                    gfx.render();
+                    let delta_time = self.delta.update();
+
+                    self.game.update(delta_time);
+                    gfx.render(&self.game.transform);
                 }
             }
             _ => {}

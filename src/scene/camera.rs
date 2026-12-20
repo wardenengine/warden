@@ -2,9 +2,15 @@ use glam::{
     Mat4, Quat, Vec2, Vec3,
     camera::rh::{
         proj::directx::{orthographic, perspective},
-        view::{look_at_mat3, look_at_mat4},
+        view::look_at_mat4,
     },
 };
+
+pub struct Camera {
+    camera_3d: Camera3D,
+    camera_buffer: wgpu::Buffer,
+    camera_bind_group: wgpu::BindGroup,
+}
 
 pub struct Camera2D {
     pub projection_matrix: Mat4,
