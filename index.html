@@ -15,6 +15,7 @@
 
         <link rel="canonical" href="https://wardenengine.github.io/warden/" />
 
+        <!-- Open Graph -->
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="WARDEN Engine" />
         <meta property="og:title" content="WARDEN Engine — Rust &amp; wgpu 3D Game Engine" />
@@ -26,14 +27,20 @@
         <meta property="og:locale" content="en_US" />
         <meta property="og:image" content="https://wardenengine.github.io/warden/docs/images/cube-render.png" />
         <meta property="og:image:alt" content="A 3D cube rendered by WARDEN Engine" />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1093" />
+        <meta property="og:image:height" content="780" />
 
+        <!-- Twitter / X -->
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="WARDEN Engine — Rust &amp; wgpu Game Engine" />
         <meta name="twitter:description" content="An experimental 3D game engine built with Rust, wgpu, and WGSL." />
         <meta name="twitter:image" content="https://wardenengine.github.io/warden/docs/images/cube-render.png" />
 
+        <!-- Google Search Console -->
         <meta name="google-site-verification" content="M6voqdos8U_WjtBI3ezBaHfhtfunnxpJ2Io-wP5wKyI" />
 
+        <!-- Structured data -->
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
@@ -181,7 +188,6 @@
                 object-position: center;
 
                 -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
-
                 mask-image: linear-gradient(to right, transparent 0%, #000 32%);
             }
 
@@ -310,6 +316,90 @@
 
             ul {
                 padding-left: 1.4rem;
+            }
+
+            /* Live engine demonstration */
+
+            .demo-section {
+                display: grid;
+                grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+                align-items: center;
+                gap: clamp(1.5rem, 4vw, 3rem);
+                padding: clamp(1.25rem, 4vw, 2.5rem);
+                overflow: hidden;
+
+                background:
+                    radial-gradient(ellipse at 85% 15%, rgba(37, 99, 235, 0.13), transparent 55%), var(--surface);
+            }
+
+            .demo-copy {
+                max-width: 30rem;
+            }
+
+            .demo-copy h2 {
+                margin-bottom: 0.75rem;
+            }
+
+            .demo-copy p {
+                color: var(--text-secondary);
+            }
+
+            .demo-label {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 0.75rem;
+                color: var(--accent);
+                font-size: 0.75rem;
+                font-weight: 750;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+            }
+
+            .demo-label::before {
+                content: "";
+                width: 0.5rem;
+                height: 0.5rem;
+                border-radius: 50%;
+                background: var(--success);
+                box-shadow: 0 0 12px rgba(134, 239, 172, 0.55);
+            }
+
+            .demo-frame {
+                min-width: 0;
+                margin: 0;
+                padding: 0.55rem;
+                border: 1px solid rgba(148, 163, 184, 0.22);
+                border-radius: 0.85rem;
+                background: #080d16;
+
+                box-shadow:
+                    0 24px 65px rgba(0, 0, 0, 0.3),
+                    0 0 35px rgba(37, 99, 235, 0.08);
+            }
+
+            .demo-video {
+                display: block;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                border-radius: 0.55rem;
+                background: #080d16;
+                object-fit: contain;
+            }
+
+            .demo-caption {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 0.4rem 1rem;
+                padding: 0.75rem 0.25rem 0.15rem;
+                color: var(--text-muted);
+                font-size: 0.78rem;
+            }
+
+            .demo-caption strong {
+                color: var(--text-secondary);
+                font-weight: 600;
             }
 
             /* Checklist */
@@ -582,6 +672,15 @@
             /* Phones and small tablets */
 
             @media (max-width: 767px) {
+                .demo-section {
+                    grid-template-columns: 1fr;
+                    gap: 1.25rem;
+                }
+
+                .demo-copy {
+                    max-width: none;
+                }
+
                 .hero {
                     display: block;
                     min-height: 0;
@@ -710,6 +809,7 @@
     <body>
         <a class="skip-link" href="#main">Skip to content</a>
 
+        <!-- Hero -->
         <header class="hero">
             <img
                 class="hero-image"
@@ -753,18 +853,65 @@
         </header>
 
         <main id="main" class="container">
+            <!-- Engine demonstration -->
+            <section class="demo-section" aria-labelledby="demo-heading">
+                <div class="demo-copy">
+                    <span class="demo-label">Rendering demonstration</span>
+
+                    <h2 id="demo-heading">From Rust code to a rendered 3D world.</h2>
+
+                    <p>
+                        WARDEN currently renders and rotates a 3D cube through its Rust and wgpu rendering pipeline.
+                        Model transformations are calculated in Rust, uploaded to the GPU, and applied by the WGSL
+                        shader.
+                    </p>
+
+                    <p>
+                        This demonstration represents an early milestone in building the rendering foundation for MP
+                        ShootDown.
+                    </p>
+                </div>
+
+                <figure class="demo-frame">
+                    <video
+                        class="demo-video"
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        poster="docs/images/cube-render.png"
+                        aria-label="WARDEN Engine demonstration showing a rotating 3D cube"
+                    >
+                        <source src="docs/videos/Recording_2026-12-20-230245.mp4" type="video/mp4" />
+
+                        Your browser does not support HTML video.
+
+                        <a href="docs/videos/Recording_2026-12-20-230245.mp4">
+                            Download the WARDEN cube demonstration.
+                        </a>
+                    </video>
+
+                    <figcaption class="demo-caption">
+                        <strong>WARDEN Engine — Rotating cube</strong>
+                        <span>Rust · wgpu · WGSL</span>
+                    </figcaption>
+                </figure>
+            </section>
+
+            <!-- Project status -->
             <section aria-labelledby="status-heading">
                 <h2 id="status-heading">Project status: early development</h2>
 
                 <p>
-                    WARDEN has reached its second alpha milestone, establishing a working 3D rendering foundation with
-                    camera and model transformations.
+                    WARDEN has established a working 3D rendering foundation, including camera and model
+                    transformations, reusable meshes, and a basic game update loop.
                 </p>
 
                 <h3>Current development focus: ECS foundations</h3>
 
                 <p>
-                    With model transformations now handled in Rust, development is moving toward the
+                    With model transformations and basic mesh submission working, development is moving toward the
                     Entity-Component-System architecture. This will provide the foundation for managing game objects and
                     their data independently of the rendering code.
                 </p>
@@ -784,10 +931,17 @@
                     <li class="done">Model matrices generated in Rust using <code>glam</code></li>
                     <li class="done">Model uniform buffer and GPU bind group</li>
                     <li class="done">Reusable transform foundation for position, rotation, and scale</li>
+                    <li class="done">Reusable mesh abstraction</li>
+                    <li class="done">Procedural triangle, quad, cube, and circle generation</li>
+                    <li class="done">Mesh submission and indexed mesh rendering</li>
+                    <li class="done">Delta-time calculation</li>
+                    <li class="done">Basic game update loop</li>
+                    <li class="done">Runtime object rotation using transforms</li>
                     <li>Entity and component storage foundations</li>
                 </ul>
             </section>
 
+            <!-- Releases -->
             <section id="releases" aria-labelledby="releases-heading">
                 <h2 id="releases-heading">Releases</h2>
 
@@ -889,6 +1043,7 @@
                 </ul>
             </section>
 
+            <!-- Technology -->
             <section aria-labelledby="technology-heading">
                 <h2 id="technology-heading">Technology</h2>
 
@@ -947,6 +1102,7 @@
                 <p>Additional technologies will be introduced as development progresses.</p>
             </section>
 
+            <!-- Getting started -->
             <section id="getting-started" aria-labelledby="getting-started-heading">
                 <h2 id="getting-started-heading">Getting started</h2>
 
@@ -972,38 +1128,56 @@ cargo run</code></pre>
                 <pre><code>cargo check</code></pre>
             </section>
 
+            <!-- Project structure -->
             <section aria-labelledby="structure-heading">
                 <h2 id="structure-heading">Project structure</h2>
 
                 <pre><code>warden/
+├── docs/
+│   ├── images/
+│   │   └── cube-render.png
+│   └── videos/
+│       └── Recording_2026-12-20-230245.mp4
+├── src/
+│   ├── engine/
+│   │   ├── mod.rs
+│   │   └── time.rs
+│   ├── graphics/
+│   │   ├── shaders/
+│   │   │   └── triangle.wgsl
+│   │   ├── gfx.rs
+│   │   ├── mesh.rs
+│   │   ├── mod.rs
+│   │   ├── texture.rs
+│   │   └── vertex.rs
+│   ├── math/
+│   │   ├── mod.rs
+│   │   └── transform.rs
+│   ├── physics/
+│   │   └── mod.rs
+│   ├── scene/
+│   │   ├── camera.rs
+│   │   ├── entity.rs
+│   │   └── mod.rs
+│   ├── app.rs
+│   ├── game.rs
+│   └── main.rs
 ├── AUTHORS.md
 ├── Cargo.lock
 ├── Cargo.toml
 ├── index.html
 ├── LICENSE
 ├── README.md
-└── src/
-    ├── app.rs
-    ├── main.rs
-    ├── graphics/
-    │   ├── gfx.rs
-    │   ├── mod.rs
-    │   ├── texture.rs
-    │   └── shaders/
-    ├── math/
-    │   ├── mod.rs
-    │   └── transform.rs
-    └── scene/
-        ├── camera.rs
-        ├── entity.rs
-        └── mod.rs</code></pre>
+├── robots.txt
+└── sitemap.xml</code></pre>
 
                 <p>
-                    Graphics, mathematics, and scene management live in separate modules. The project structure may
-                    evolve as the engine grows.
+                    Graphics, mathematics, scene management, physics, and engine-level functionality live in separate
+                    modules. The project structure may evolve as the engine grows.
                 </p>
             </section>
 
+            <!-- Roadmap -->
             <section id="roadmap" aria-labelledby="roadmap-heading">
                 <h2 id="roadmap-heading">Development roadmap</h2>
 
@@ -1022,12 +1196,15 @@ cargo run</code></pre>
                     <li class="done">Establish 3D coordinates, camera view, and perspective projection</li>
                     <li class="done">Integrate camera uniforms with the GPU</li>
                     <li class="done">Implement model matrices and object transformations</li>
+                    <li class="done">Implement basic object rotation using delta time</li>
+                    <li class="done">Establish a basic game update loop</li>
                     <li>Implement camera movement, rotation, and input handling</li>
                 </ul>
 
                 <h3>Phase 3 — 3D rendering</h3>
 
-                <ul>
+                <ul class="checklist">
+                    <li class="done">Reusable mesh and procedural primitive foundation</li>
                     <li>Back-face culling and surface normals</li>
                     <li>Basic lighting and material system</li>
                     <li>Texture mapping, mesh loading, and Blender asset support</li>
@@ -1035,7 +1212,7 @@ cargo run</code></pre>
 
                 <h3>Phase 4 — Engine foundations</h3>
 
-                <ul>
+                <ul class="checklist">
                     <li>Implement entity IDs and component storage</li>
                     <li>Introduce a World structure for entity management</li>
                     <li>Implement basic systems and component queries</li>
@@ -1068,6 +1245,7 @@ cargo run</code></pre>
                 </ul>
             </section>
 
+            <!-- Development philosophy -->
             <section aria-labelledby="philosophy-heading">
                 <h2 id="philosophy-heading">Development philosophy</h2>
 
@@ -1080,6 +1258,7 @@ cargo run</code></pre>
                 </ul>
             </section>
 
+            <!-- Project goal -->
             <section aria-labelledby="goal-heading">
                 <h2 id="goal-heading">Goal: a playable multiplayer FPS</h2>
 
@@ -1094,6 +1273,7 @@ cargo run</code></pre>
                 </p>
             </section>
 
+            <!-- License -->
             <section aria-labelledby="license-heading">
                 <h2 id="license-heading">License</h2>
 
@@ -1111,6 +1291,7 @@ cargo run</code></pre>
             </section>
         </main>
 
+        <!-- Footer -->
         <footer class="container">
             <p>WARDEN Engine · Rust · wgpu · v0.1.0-alpha.2 · Early development</p>
 
