@@ -6,7 +6,6 @@ use crate::{
 };
 pub struct Game {
     pub transform: Transform,
-
     pub angular_velocity: Vec3,
 }
 

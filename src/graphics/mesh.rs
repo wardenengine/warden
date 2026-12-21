@@ -219,13 +219,12 @@ impl Primitive {
         ];
 
         let indices = vec![
-            // Z = -1.0 face (Camera-facing) - CCW
-            0, 1, 2, 0, 2, 3, // Z = +1.0 face (Away from camera) - Fixed to CCW
-            5, 4, 7, 5, 7, 6, // Left face (X = -1.0) - Fixed to CCW
-            11, 8, 9, 11, 9, 10, // Right face (X = +1.0) - CCW
-            12, 13, 14, 12, 14, 15, // Bottom face (Y = -1.0) - Fixed to CCW
-            17, 18, 19, 17, 19, 16, // Top face (Y = +1.0) - CCW
-            20, 21, 22, 20, 22, 23,
+            0, 2, 1, 0, 3, 2, // Forward face (Z = -1)
+            5, 7, 4, 5, 6, 7, // Backward face (Z = +1)
+            11, 9, 8, 11, 10, 9, // Left face (X = -1)
+            12, 14, 13, 12, 15, 14, // Right face (X = +1)
+            17, 19, 18, 17, 16, 19, // Bottom face (Y = -1)
+            20, 22, 21, 20, 23, 22, // Top face (Y = +1)
         ];
 
         (vertices, indices)
