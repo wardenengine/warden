@@ -1,16 +1,19 @@
-use glam::Vec3;
+use glam::{Mat4, Vec3, Vec4};
 use std::sync::Arc;
 use wgpu::util::DeviceExt;
 use winit::window::Window;
 
 use crate::{
     graphics::{
-        mesh::{Mesh, Primitive},
+        mesh::{Mesh, Primitive, RenderObject},
         texture::DepthTexture,
         vertex::Vertex,
     },
-    math::transform::{Transform, TransformError},
-    scene::camera::Camera3D,
+    math::transform::{self, Transform, TransformError},
+    scene::{
+        camera::Camera3D,
+        light::{DirectionalLight, LightUniform},
+    },
 };
 
 #[repr(C)]
@@ -18,17 +21,18 @@ use crate::{
 struct CameraUniform {
     view: [[f32; 4]; 4],
     projection: [[f32; 4]; 4],
+    position: [f32; 4],
 }
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
-struct ModelUniform {
+pub struct ModelUniform {
     model: [[f32; 4]; 4],
 }
 impl ModelUniform {
-    pub fn from_transfrom(transform: &Transform) -> Self {
+    pub fn from_transfrom(model: &Mat4) -> Self {
         Self {
-            model: transform.model_matrix().to_cols_array_2d(),
+            model: model.to_cols_array_2d(),
         }
     }
 }
@@ -45,22 +49,25 @@ pub struct Gfx {
     camera_3d: Camera3D,
     camera_buffer: wgpu::Buffer,
     camera_bind_group: wgpu::BindGroup,
-
-    //model bind group
-    model_buffer: wgpu::Buffer,
-    model_bind_group: wgpu::BindGroup,
-
-    submitted_meshes: Vec<Mesh>,
+    model_bind_group_layout: wgpu::BindGroupLayout,
+    render_objects: Vec<RenderObject>,
+    //light
+    light_buffer: wgpu::Buffer,
+    light_bind_group: wgpu::BindGroup,
+    light: DirectionalLight,
 }
 
 impl Gfx {
     pub fn create_mesh(&self, primitive: Primitive) -> Mesh {
-        let (vertices, indices) = primitive.generate();
-
-        Mesh::new(&self.device, &vertices, &indices)
+        let (vertices, indice) = primitive.generate();
+        Mesh::new(&self.device, &vertices, &indice)
     }
-    pub fn submit(&mut self, mesh: Mesh) {
-        self.submitted_meshes.push(mesh);
+
+    pub fn create_render_object(&self, mesh: &Mesh, transform: Transform) -> RenderObject {
+        RenderObject::new(&self.device, mesh, transform, &self.model_bind_group_layout)
+    }
+    pub fn add_render_object(&mut self, object: RenderObject) {
+        self.render_objects.push(object);
     }
 
     pub fn new(window: Arc<Window>) -> Result<Self, TransformError> {
@@ -82,6 +89,11 @@ impl Gfx {
             source: wgpu::ShaderSource::Wgsl(include_str!("shaders/triangle.wgsl").into()),
         });
 
+        let info = pollster::block_on(shader.get_compilation_info());
+        for message in info.messages {
+            println!("WGSL Error: {:?}", message);
+        }
+
         let config = surface
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))
             .expect("surface not supported by adapter");
@@ -96,20 +108,45 @@ impl Gfx {
         let camera_uniform = CameraUniform {
             view: camera_3d.view_matrix.to_cols_array_2d(),
             projection: camera_3d.projection_matrix.to_cols_array_2d(),
+            position: [
+                camera_3d.position.x,
+                camera_3d.position.y,
+                camera_3d.position.z,
+                0.0,
+            ],
         };
 
-        // ---------------
+        let light = DirectionalLight::new(Vec3::new(1.0, -1.0, -1.0), Vec3::ONE, 1.0, 0.15);
 
-        // nedds to be moved out of gfx
+        let light_uniform = LightUniform::from(&light);
 
-        let rotation = Transform::from_euler_degrees(0.0, 0.0, 0.0)?;
-
-        let position = Vec3::new(0.0, 0.0, 0.0);
-        // let scale = Vec3::splat(2.0);
-        let transform = Transform::from_position_rotation(position, rotation);
-        // let transform = Transform::new(position, rotation, scale);
-
-        let model_data = ModelUniform::from_transfrom(&transform);
+        let light_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("light_buffer"),
+            contents: bytemuck::cast_slice(&[light_uniform]),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        });
+        let light_bind_group_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("Light Bind Group Layout"),
+                entries: &[wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::FRAGMENT,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                }],
+            });
+        let light_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("light Bind Group"),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: light_buffer.as_entire_binding(),
+            }],
+            layout: &light_bind_group_layout,
+        });
 
         // Camera buffer
         let camera_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -123,7 +160,7 @@ impl Gfx {
                 label: Some("Camera3D Bind Group Layout"),
                 entries: &[wgpu::BindGroupLayoutEntry {
                     binding: 0,
-                    visibility: wgpu::ShaderStages::VERTEX,
+                    visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
                     ty: wgpu::BindingType::Buffer {
                         ty: wgpu::BufferBindingType::Uniform,
                         has_dynamic_offset: false,
@@ -142,11 +179,8 @@ impl Gfx {
             layout: &camera_bind_group_layout,
         });
 
-        let model_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Model Buffer"),
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            contents: bytemuck::cast_slice(&model_data.model),
-        });
+        // Depth Texture
+        let depth_texture = DepthTexture::new(&device, config.width, config.height);
 
         let model_bind_group_layout =
             device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -164,22 +198,12 @@ impl Gfx {
                 }],
             });
 
-        let model_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Model Bind Group"),
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: model_buffer.as_entire_binding(),
-            }],
-            layout: &model_bind_group_layout,
-        });
-        // Depth Texture
-        let depth_texture = DepthTexture::new(&device, config.width, config.height);
-
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Triangle Pipeline Layout"),
+            label: Some("Mesh Pipeline Layout"),
             bind_group_layouts: &[
                 Some(&camera_bind_group_layout),
                 Some(&model_bind_group_layout),
+                Some(&light_bind_group_layout),
             ],
             immediate_size: 0,
         });
@@ -236,11 +260,12 @@ impl Gfx {
             camera_3d,
             camera_buffer,
             camera_bind_group,
+            model_bind_group_layout,
+            render_objects: Vec::new(),
 
-            //model bind group
-            model_buffer,
-            model_bind_group,
-            submitted_meshes: Vec::new(),
+            light_buffer,
+            light_bind_group,
+            light,
         })
     }
 
@@ -256,6 +281,12 @@ impl Gfx {
         let camera_uniform = CameraUniform {
             view: self.camera_3d.view_matrix.to_cols_array_2d(),
             projection: self.camera_3d.projection_matrix.to_cols_array_2d(),
+            position: [
+                self.camera_3d.position.x,
+                self.camera_3d.position.y,
+                self.camera_3d.position.z,
+                0.0,
+            ],
         };
 
         self.queue
@@ -265,11 +296,11 @@ impl Gfx {
     }
 
     pub fn render(&mut self, transform: &Transform) {
-        let model = ModelUniform::from_transfrom(transform);
-
-        self.queue
-            .write_buffer(&self.model_buffer, 0, bytemuck::bytes_of(&model));
-
+        for object in &self.render_objects {
+            let model_data = ModelUniform::from_transfrom(&object.transform.model_matrix());
+            self.queue
+                .write_buffer(&object.model_buffer, 0, bytemuck::bytes_of(&model_data));
+        }
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(f) => f,
             wgpu::CurrentSurfaceTexture::Suboptimal(f) => {
@@ -319,14 +350,19 @@ impl Gfx {
             });
             render_pass.set_pipeline(&self.pipeline_render);
             render_pass.set_bind_group(0, &self.camera_bind_group, &[]);
-            render_pass.set_bind_group(1, &self.model_bind_group, &[]);
-            for mesh in &self.submitted_meshes {
-                render_pass.set_vertex_buffer(0, mesh.get_vertex_buffer().slice(..));
+            render_pass.set_bind_group(2, &self.light_bind_group, &[]);
 
-                render_pass
-                    .set_index_buffer(mesh.get_index_buffer().slice(..), wgpu::IndexFormat::Uint16);
+            for object in &self.render_objects {
+                render_pass.set_bind_group(1, &object.model_bind_group, &[]);
 
-                render_pass.draw_indexed(0..mesh.get_index_count(), 0, 0..1);
+                render_pass.set_vertex_buffer(0, object.mesh.get_vertex_buffer().slice(..));
+
+                render_pass.set_index_buffer(
+                    object.mesh.get_index_buffer().slice(..),
+                    wgpu::IndexFormat::Uint16,
+                );
+
+                render_pass.draw_indexed(0..object.mesh.get_index_count(), 0, 0..1);
             }
         }
         self.queue.submit([encoder.finish()]);

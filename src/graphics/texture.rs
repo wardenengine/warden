@@ -1,3 +1,21 @@
+use glam::Vec3;
+
+pub struct Material {
+    pub base_color: Vec3,
+    pub specular_strength: f32,
+    pub shininess: f32,
+}
+
+impl Material {
+    pub fn new() -> Self {
+        Self {
+            base_color: Vec3::new(1.0, 1.0, 1.0),
+            specular_strength: 0.5,
+            shininess: 10.0,
+        }
+    }
+}
+
 pub struct DepthTexture {
     pub texture: wgpu::Texture,
     pub view: wgpu::TextureView,

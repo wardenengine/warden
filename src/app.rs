@@ -51,8 +51,8 @@ impl ApplicationHandler for App {
             WindowEvent::KeyboardInput {
                 event:
                     KeyEvent {
-                        physical_key: PhysicalKey::Code(KeyCode::KeyW),
-                        location: KeyLocation::Left,
+                        physical_key: PhysicalKey::Code(KeyCode::Escape),
+
                         state: ElementState::Pressed,
                         ..
                     },

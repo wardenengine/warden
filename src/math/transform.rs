@@ -16,7 +16,7 @@ impl fmt::Display for TransformError {
         }
     }
 }
-#[derive(Default)]
+#[derive(Debug, Clone)]
 pub struct Transform {
     position: Vec3,
     rotation: Quat,
@@ -24,13 +24,15 @@ pub struct Transform {
 }
 
 impl Transform {
-    pub fn new(position: Vec3, rotation: Quat, scale: Vec3) -> Self {
+    pub fn new() -> Self {
         Self {
-            position,
-            rotation,
-            scale,
+            position: Vec3::ZERO,
+            rotation: Quat::IDENTITY,
+            scale: Vec3::ONE,
         }
     }
+
+    /// create model matrix```Model Matrix``` from position rotation and scale
     pub fn model_matrix(&self) -> Mat4 {
         Mat4::from_scale_rotation_translation(self.scale, self.rotation, self.position)
     }
@@ -48,17 +50,17 @@ impl Transform {
         self.rotation = (self.rotation * rotation_factor).normalize();
     }
 
-    pub fn from_position(position: Vec3) -> Self {
+    pub fn from_position(&self, position: Vec3) -> Self {
         Self {
             position,
             rotation: Quat::IDENTITY,
             scale: Vec3::ONE,
         }
     }
-    pub fn from_position_rotation(position: Vec3, rotation: Quat) -> Self {
+    pub fn from_position_rotation(&self, position: Vec3, rotation: Vec3) -> Self {
         Self {
             position,
-            rotation,
+            rotation: Quat::from_euler(EulerRot::YXZ, rotation.x, rotation.y, rotation.z),
             scale: Vec3::ONE,
         }
     }
