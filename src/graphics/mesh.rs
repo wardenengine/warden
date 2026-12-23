@@ -3,8 +3,56 @@ use std::f32::consts::TAU;
 use glam::Vec3;
 use wgpu::util::DeviceExt;
 
-use crate::graphics::vertex::Vertex;
+use crate::{
+    graphics::{gfx::ModelUniform, vertex::Vertex},
+    math::transform::Transform,
+};
 
+/// each render object holds its own transform
+#[derive(Debug)]
+pub struct RenderObject {
+    pub mesh: Mesh,
+    pub transform: Transform,
+
+    //model bind group
+    pub model_buffer: wgpu::Buffer,
+    pub model_bind_group: wgpu::BindGroup,
+}
+
+impl RenderObject {
+    pub fn new(
+        device: &wgpu::Device,
+        mesh: &Mesh,
+        transform: Transform,
+        model_bind_group_layout: &wgpu::BindGroupLayout,
+    ) -> Self {
+        let model_matrix = transform.model_matrix();
+
+        let model_data = ModelUniform::from_transfrom(&model_matrix);
+
+        let model_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Model Buffer"),
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            contents: bytemuck::cast_slice(&[model_data]),
+        });
+
+        let model_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Model Bind Group"),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: model_buffer.as_entire_binding(),
+            }],
+            layout: &model_bind_group_layout,
+        });
+
+        Self {
+            mesh: mesh.clone(),
+            transform,
+            model_buffer,
+            model_bind_group,
+        }
+    }
+}
 ///ShapeType holds tolds the shape type
 ///and matches with the apropriate mesh data
 
@@ -35,18 +83,22 @@ impl Primitive {
             Vertex {
                 position: [-0.5, -0.5, 0.0],
                 color: [0.5, 0.5, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [0.5, -0.5, 0.0],
                 color: [0.5, 0.5, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [0.5, 0.5, 0.0],
                 color: [0.5, 0.5, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [-0.5, 0.5, 0.0],
                 color: [0.5, 0.5, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
         ];
         for vertex in &mut vertices {
@@ -67,6 +119,7 @@ impl Primitive {
         vertices.push(Vertex {
             position: [0.0, 0.0, 0.0],
             color: [0.5, 0.5, 0.5],
+            normal: [1.0, 0.0, 0.0],
         });
 
         // 2. Perimeter vertices (indices 1..=segments)
@@ -78,6 +131,7 @@ impl Primitive {
             vertices.push(Vertex {
                 position: [x, y, 0.0],
                 color: [0.5, 0.5, 0.5],
+                normal: [1.0, 0.0, 0.0],
             });
         }
 
@@ -99,14 +153,17 @@ impl Primitive {
             Vertex {
                 position: [0.0, 0.5, 0.0],
                 color: [1.0, 0.0, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [-0.5, -0.5, 0.0],
                 color: [0.0, 1.0, 0.0],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [0.5, -0.5, 0.0],
                 color: [0.0, 0.0, 1.0],
+                normal: [1.0, 0.0, 0.0],
             },
         ];
         let indices = vec![0, 1, 2];
@@ -117,104 +174,128 @@ impl Primitive {
             // Forward face (Z = -1.0) - Dark
             Vertex {
                 position: [-1.0, -1.0, -1.0],
-                color: [0.08, 0.08, 0.08],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, -1.0],
             },
             Vertex {
                 position: [1.0, -1.0, -1.0],
-                color: [0.08, 0.08, 0.08],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, -1.0],
             },
             Vertex {
                 position: [1.0, 1.0, -1.0],
-                color: [0.08, 0.08, 0.08],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, -1.0],
             },
             Vertex {
                 position: [-1.0, 1.0, -1.0],
-                color: [0.08, 0.08, 0.08],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, -1.0],
             },
             // Backward face (Z = +1.0) - Charcoal
             Vertex {
                 position: [-1.0, -1.0, 1.0],
-                color: [0.16, 0.16, 0.16],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, 1.0],
             },
             Vertex {
                 position: [1.0, -1.0, 1.0],
-                color: [0.16, 0.16, 0.16],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, 1.0],
             },
             Vertex {
                 position: [1.0, 1.0, 1.0],
-                color: [0.16, 0.16, 0.16],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, 1.0],
             },
             Vertex {
                 position: [-1.0, 1.0, 1.0],
-                color: [0.16, 0.16, 0.16],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 0.0, 1.0],
             },
             // Left face (X = -1.0) - Dark charcoal
             Vertex {
                 position: [-1.0, -1.0, -1.0],
-                color: [0.10, 0.10, 0.10],
+                color: [0.3, 0.3, 0.3],
+                normal: [-1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [-1.0, 1.0, -1.0],
-                color: [0.10, 0.10, 0.10],
+                color: [0.3, 0.3, 0.3],
+                normal: [-1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [-1.0, 1.0, 1.0],
-                color: [0.10, 0.10, 0.10],
+                color: [0.3, 0.3, 0.3],
+                normal: [-1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [-1.0, -1.0, 1.0],
-                color: [0.10, 0.10, 0.10],
+                color: [0.3, 0.3, 0.3],
+                normal: [-1.0, 0.0, 0.0],
             },
             // Right face (X = +1.0) - Medium charcoal
             Vertex {
                 position: [1.0, -1.0, -1.0],
-                color: [0.12, 0.12, 0.12],
+                color: [0.3, 0.3, 0.3],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [1.0, -1.0, 1.0],
-                color: [0.12, 0.12, 0.12],
+                color: [0.3, 0.3, 0.3],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [1.0, 1.0, 1.0],
-                color: [0.12, 0.12, 0.12],
+                color: [0.3, 0.3, 0.3],
+                normal: [1.0, 0.0, 0.0],
             },
             Vertex {
                 position: [1.0, 1.0, -1.0],
-                color: [0.12, 0.12, 0.12],
+                color: [0.3, 0.3, 0.3],
+                normal: [1.0, 0.0, 0.0],
             },
             // Bottom face (Y = -1.0) - Nearly black
             Vertex {
                 position: [-1.0, -1.0, -1.0],
-                color: [0.06, 0.06, 0.06],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, -1.0, 0.0],
             },
             Vertex {
                 position: [-1.0, -1.0, 1.0],
-                color: [0.06, 0.06, 0.06],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, -1.0, 0.0],
             },
             Vertex {
                 position: [1.0, -1.0, 1.0],
-                color: [0.06, 0.06, 0.06],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, -1.0, 0.0],
             },
             Vertex {
                 position: [1.0, -1.0, -1.0],
-                color: [0.06, 0.06, 0.06],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, -1.0, 0.0],
             },
             // Top face (Y = +1.0) - Lighter charcoal
             Vertex {
                 position: [-1.0, 1.0, -1.0],
-                color: [0.22, 0.22, 0.22],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 1.0, 0.0],
             },
             Vertex {
                 position: [1.0, 1.0, -1.0],
-                color: [0.22, 0.22, 0.22],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 1.0, 0.0],
             },
             Vertex {
                 position: [1.0, 1.0, 1.0],
-                color: [0.22, 0.22, 0.22],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 1.0, 0.0],
             },
             Vertex {
                 position: [-1.0, 1.0, 1.0],
-                color: [0.22, 0.22, 0.22],
+                color: [0.3, 0.3, 0.3],
+                normal: [0.0, 1.0, 0.0],
             },
         ];
 
@@ -230,7 +311,7 @@ impl Primitive {
         (vertices, indices)
     }
 }
-
+#[derive(Debug, Clone)]
 pub struct Mesh {
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
