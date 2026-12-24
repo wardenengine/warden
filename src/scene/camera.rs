@@ -1,5 +1,5 @@
 use glam::{
-    Mat4, Quat, Vec2, Vec3,
+    EulerRot, Mat4, Quat, Vec2, Vec3,
     camera::rh::{
         proj::directx::{orthographic, perspective},
         view::look_at_mat4,

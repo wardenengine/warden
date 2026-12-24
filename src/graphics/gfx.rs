@@ -5,7 +5,7 @@ use winit::window::Window;
 
 use crate::{
     graphics::{
-        mesh::{Mesh, Primitive, RenderObject},
+        mesh::{Mesh, MeshData, Primitive, RenderObject},
         texture::DepthTexture,
         vertex::Vertex,
     },
@@ -58,9 +58,13 @@ pub struct Gfx {
 }
 
 impl Gfx {
-    pub fn create_mesh(&self, primitive: Primitive) -> Mesh {
-        let (vertices, indice) = primitive.generate();
-        Mesh::new(&self.device, &vertices, &indice)
+    pub fn create_primitive(&self, primitive: Primitive) -> Mesh {
+        let meshdata = primitive.generate();
+
+        Mesh::new(&self.device, &meshdata)
+    }
+    pub fn create_mesh(&self, meshdata: &MeshData) -> Mesh {
+        Mesh::new(&self.device, meshdata)
     }
 
     pub fn create_render_object(&self, mesh: &Mesh, transform: Transform) -> RenderObject {
@@ -359,7 +363,7 @@ impl Gfx {
 
                 render_pass.set_index_buffer(
                     object.mesh.get_index_buffer().slice(..),
-                    wgpu::IndexFormat::Uint16,
+                    wgpu::IndexFormat::Uint32,
                 );
 
                 render_pass.draw_indexed(0..object.mesh.get_index_count(), 0, 0..1);

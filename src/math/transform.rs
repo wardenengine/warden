@@ -43,9 +43,9 @@ impl Transform {
     pub fn rotate(&mut self, new_rotation: Vec3) {
         let rotation_factor = Quat::from_euler(
             EulerRot::YXZ,
-            new_rotation.y,
-            new_rotation.x,
-            new_rotation.z,
+            new_rotation.y.to_radians(),
+            new_rotation.x.to_radians(),
+            new_rotation.z.to_radians(),
         );
         self.rotation = (self.rotation * rotation_factor).normalize();
     }
@@ -60,7 +60,7 @@ impl Transform {
     pub fn from_position_rotation(&self, position: Vec3, rotation: Vec3) -> Self {
         Self {
             position,
-            rotation: Quat::from_euler(EulerRot::YXZ, rotation.x, rotation.y, rotation.z),
+            rotation: Quat::from_euler(EulerRot::YXZ, rotation.y, rotation.x, rotation.z),
             scale: Vec3::ONE,
         }
     }
