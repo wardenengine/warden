@@ -1,5 +1,5 @@
 [package]
-name = "Warden"
+name = "warden"
 version = "0.1.0"
 edition = "2024"
 
@@ -12,4 +12,4 @@ anyhow = "1"
 log = "0.4"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 glam = "0.34.4"
-gltf = "1.4.1"
+gltf = { version = "1.4.1", features = ["import"] }
